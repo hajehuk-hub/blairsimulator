@@ -82,7 +82,7 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
    <b><span id="kn-a">A</span> + 좌클릭</b><span>공격 이동 · 찍은 곳 4m 안 허수아비 공격</span>
    <b>Q W E</b><span>현재 폼 스킬, 커서 방향 (쌍날검 W 중 이동 가능)</span>
    <b id="kn-d">D</b><span>폼 전환 돌진 · 스킬 후 1초 안이면 연계 · D만 연달아 쓰면 기력 2배</span>
-   <b>R</b><span>XMS-5 활성화 · 다시 누르면 끝없는 추적 (폼 전환 + 시프트)</span>
+   <b>R</b><span>XMS-5 활성화 · 다시 누르면 끝없는 추적 (폼 전환 + 시프트 · 스킬 직후면 연계)</span>
    <b id="kn-f">F</b><span>블링크 · 커서 쪽 최대 3m 순간이동</span>
    <b id="tgName">T</b><span id="tgDesc">대상 공격</span>
    <b id="kn-s">S</b><span>정지</span>
@@ -186,7 +186,7 @@ const OTHER={dual:'double',double:'dual'};
 
 // 수치: 나무위키 기준. "가정"은 위키에 없어 임시로 넣은 값
 // 패치 번호: 공개 링크에 새로 올릴 때마다 1씩 올림
-const PATCH={no:24,date:'2026-12-06'};
+const PATCH={no:25,date:'2026-12-06'};
 // 스킬 아이콘: 사용자가 준 인게임 아이콘 (원본 © Nimble Neuron). Q/W/E는 폼별, R1은 평소, R2는 R을 켠 뒤 끝없는 추적을 쓸 수 있을 때
 const ICON_SRC={Q_dual:'data:image/webp;base64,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',
  Q_double:'data:image/webp;base64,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',
@@ -205,7 +205,7 @@ const CFG={
  pr:0.45,dr:0.6,                 // 블레어, 허수아비 반지름 (가정)
  vpMax:200,vpTick:0.5,vpRegen:5,vpRegenR:2.5,
  aps:0.9,                        // 기본 공격 속도 기본값 (가정). 메뉴에서 바꿀 수 있음
- dualAS:0.15,dualRange:1.8,dblBonus:0.8,dualGap:0.17, // 쌍검 사거리 1.8m (가정), 쌍검 평타 두 타 간격 0.17초 (인게임 녹화)
+ dualAS:0.15,dualRange:1.8,dblBonus:0.8,dualGap:0.17,baWind:0.236, // 쌍검 사거리 1.8m (가정), 쌍검 평타 두 타 간격 0.17초, 평타 선딜 = 공격 간격 × 0.236 (인게임 녹화: 쌍날검 공격 간격 1.06초에 모션 시작→타격 0.25초)
  shift:2.5,shiftVP:30,
  ebaCdr:{dual:0.10,double:0.20},ebaVP:{dual:15,double:30},
  D:{cd:0.2,vp:40,win:5,min:1,max:3,speed:11,rad:3,grace:1.0},   // grace: 스킬 시전 후 이 시간 안이면 이동했어도 D가 연계로 나감 (사용자 피드백)
@@ -245,7 +245,7 @@ function reset(){
   cd:{Q:{dual:0,double:0},W:{dual:0,double:0},E:{dual:0,double:0}},cdMax:{Q:{dual:0,double:0},W:{dual:0,double:0},E:{dual:0,double:0}},
   lk:{Q:{dual:0,double:0},W:{dual:0,double:0},E:{dual:0,double:0}},lkMax:{Q:{dual:0,double:0},W:{dual:0,double:0},E:{dual:0,double:0}},
   dCd:0,lastD:-99,dChain:false,shift:0,eba:false,
-  r:{cd:0,on:0,hunt:false},b:{cd:0,max:0,spd:0},lastCast:null,
+  r:{cd:0,on:0,hunt:false},b:{cd:0,max:0,spd:0},lastCast:null,wind:null,
   insts:[],fx:[],pops:[],atks:[],log:[],buf:null,vfx:[],parts:[],rfx:null,atkSide:1,it:{stacks:0,t:0},
   st:{hits:0,links:0,shifts:0,eba:0,ebaCut:0},msg:null};
  logScroll=0;
@@ -452,7 +452,7 @@ function resetCd(){const p=S.p,d=S.d;
  // 지속 중인 효과도 모두 걷어내고 기본 상태로 (R 버프, 시프트, 강화 평타, D 2배, 보호막, 허수아비 디버프·탐지, 진행 중인 스킬)
  S.r.on=0;S.r.hunt=false;S.shift=0;S.eba=false;S.dChain=false;p.shield=0;S.lastCast=null;
  d.slow=0;d.def=0;d.det=false;
- S.insts=[];p.motion=null;p.dash=null;S.atks.length=0;S.buf=null;
+ S.insts=[];p.motion=null;p.dash=null;S.atks.length=0;S.wind=null;S.buf=null;
  S.fx=[];S.vfx=[];S.parts=[];S.rfx=null;S.it.stacks=0;S.it.t=0;
  warn('쿨다운·효과 초기화',COL.warn);log('쿨다운·효과 초기화','#8a96a6');}
 function fillVP(){S.vp=CFG.vpMax;warn('기력 가득',COL.vp);log('기력 가득 채움','#8a96a6');}
@@ -530,10 +530,11 @@ function castD(){
  log(`D ${link?'연계':'돌진'} → ${FN[p.form]}${cost>CFG.D.vp?' (기력 2배)':''}`,link?COL.warn:COL[p.form]);
 }
 function castR(){
- const p=S.p,d=S.d;if(busy()){buffer(castR);return;}
- if(p.motion)p.motion=null;
+ const p=S.p,d=S.d,huntReady=S.r.on>0&&!S.r.hunt;
+ if(huntReady?p.dash:busy()){buffer(castR);return;}   // 끝없는 추적은 D처럼 스킬 시전 중에도 바로 나감 (연계)
+ if(!huntReady&&p.motion)p.motion=null;
  if(S.r.on<=0){if(S.r.cd>0){warn(`R 쿨다운 ${S.r.cd.toFixed(1)}초`);return;}
-  S.r.on=CFG.R.dur;S.r.hunt=false;S.eba=true;S.dChain=false; // 쿨다운은 버프가 끝나야 돌기 시작
+  S.r.on=CFG.R.dur;S.r.hunt=false;S.dChain=false; // 쿨다운은 버프가 끝나야 돌기 시작. R 발동은 강화 평타를 주지 않음 (사용자 제보)
   vfx('rring',{x:p.x,y:p.y,r:CFG.R.detect,life:0.8});vfx('ract',{x:p.x,y:p.y,life:0.75});sfx('r');S.rfx={age:0};S.fx.push({k:'ring',x:p.x,y:p.y,r:CFG.R.detect,c:COL.vp,age:0,life:0.8});log('R XMS-5 활성화',COL.vp);return;}
  if(S.r.hunt){warn('끝없는 추적은 이미 썼어요');return;}
  if(!d.det){warn('탐지된 대상이 없어요 (8m 안으로)');return;}
@@ -545,10 +546,12 @@ function castR(){
  lx=clamp(lx,CFG.pr,AR.w-CFG.pr);ly=clamp(ly,CFG.pr,AR.h-CFG.pr);
  const len=Math.hypot(lx-p.x,ly-p.y);
  if(len>CFG.R.range){warn(`사거리 밖 (${len.toFixed(1)}m / 7.5m)`);return;}
+ const li=linkSrc(),link=li?{slot:li.slot,form:li.form}:null;   // 연계: D와 같음 (시전 중이거나 시전 후 1초 안)
+ if(p.motion){if(p.motion.inst.def.attached){p.motion.inst.done=true;log('칼날폭풍 중단 (연계로 끊김)','#8a96a6');}p.motion=null;}
  const used=Math.floor(S.vp);S.vp=0;S.r.hunt=true;S.eba=true;S.dChain=false;cancelAtks('R로');p.move=null;p.face=Math.atan2(ly-p.y,lx-p.x);
  p.form=OTHER[p.form];S.shift=CFG.shift;S.lastCast=null;burstP(p.x,p.y,8,{c:COL[p.form],v:3,life:0.3});   // 인게임 녹화: 누르는 순간 폼이 바뀌고 D와 같은 시프트 버프(2.5초)가 생김
- p.dash={kind:'hunt',sx:p.x,sy:p.y,tx:lx,ty:ly,t:-CFG.R.windup,dur:Math.max(0.05,len/CFG.R.speed)};vfx('mark',{layer:'ground',x:lx,y:ly,r:CFG.R.rad,life:CFG.R.windup+p.dash.dur+0.08});sfx('hunt');   // t가 0이 될 때까지 기를 모은 뒤 도약
- log(`R 끝없는 추적 → ${FN[p.form]} · 시프트 (기력 ${used} 소모)`,COL.vp);
+ p.dash={kind:'hunt',sx:p.x,sy:p.y,tx:lx,ty:ly,t:-CFG.R.windup,dur:Math.max(0.05,len/CFG.R.speed),link};vfx('mark',{layer:'ground',x:lx,y:ly,r:CFG.R.rad,life:CFG.R.windup+p.dash.dur+0.08});sfx('hunt');   // t가 0이 될 때까지 기를 모은 뒤 도약
+ log(`R 끝없는 추적${link?' 연계':''} → ${FN[p.form]} · 시프트 (기력 ${used} 소모)`,link?COL.warn:COL.vp);
 }
 // 블링크 (전술 스킬, F): 커서 지점으로 순간이동, 3m보다 멀면 그 방향으로 3m
 // 가정: 시전·돌진 중에는 다른 스킬처럼 끝날 때 나가고, 강화 평타·D 2배 해제·간장과 막야와는 상관없음
@@ -594,34 +597,42 @@ function dashEnd(q){
  const p=S.p,d=S.d;
  if(q.kind==='D'){S.shift=CFG.shift;const qd=Math.atan2(q.ty-q.sy,q.tx-q.sx);vfx('trail',{sx:q.sx,sy:q.sy,tx:q.tx,ty:q.ty,c:CY,life:0.25});vfx('dwing',{x:p.x,y:p.y,dir:qd,life:0.3});
   for(let i=0;i<6;i++)S.parts.push({x:p.x-Math.cos(qd)*(0.4+Math.random()*1.2)+(Math.random()-.5)*0.8,y:p.y-Math.sin(qd)*(0.4+Math.random()*1.2)+(Math.random()-.5)*0.8,vx:(Math.random()-.5)*0.6,vy:-(0.3+Math.random()*0.6),age:0,life:0.5+Math.random()*0.3,c:WH,w:1.6,drag:1.2,dot:true}); // 흩날리는 깃털 조각
-  if(!q.link)return;
-  vfx('whirl',{x:p.x,y:p.y,r:CFG.D.rad,dir:p.face,life:0.5});sfx('link');
-  S.st.links++;S.fx.push({k:'shape',h:{shape:'circle',r:CFG.D.rad},x:p.x,y:p.y,dir:0,c:COL.warn,age:0,life:0.35});
-  if(!hitTest({shape:'circle',r:CFG.D.rad},p.x,p.y,0))return;
-  S.st.hits++;d.flash=0.15;hitSpark(false);itemStack();pop(d.x,d.y,'연계',COL.warn);pop(p.x,p.y,'회복',COL.heal);
-  if(q.link.slot==='E'&&q.link.form==='dual')d.slow=0.75;
-  if(q.link.slot==='E'&&q.link.form==='double'){p.shield=1.5;pop(p.x,p.y,'보호막',COL.vp);}
+  if(q.link)linkHit(q.link);
  }else{
   S.fx.push({k:'shape',h:{shape:'circle',r:CFG.R.rad},x:p.x,y:p.y,dir:0,c:COL.vp,age:0,life:0.5});
   vfx('burst',{x:p.x,y:p.y,r:CFG.R.rad,rot:Math.random()*6,life:0.7});sfx('huntLand');burstP(p.x,p.y,22,{c:CY,v:7,life:0.45});burstP(p.x,p.y,10,{c:WH,v:5,life:0.35});
-  if(!hitTest({shape:'circle',r:CFG.R.rad},p.x,p.y,0))return;
-  S.st.hits++;d.flash=0.2;hitSpark(false);itemStack();pop(d.x,d.y,'끝없는 추적',COL.vp);
-  S.vp=Math.min(CFG.vpMax,S.vp+CFG.R.refund);pop(p.x,p.y,`+${CFG.R.refund} 기력`,COL.vp);
+  if(hitTest({shape:'circle',r:CFG.R.rad},p.x,p.y,0)){
+   S.st.hits++;d.flash=0.2;hitSpark(false);itemStack();pop(d.x,d.y,'끝없는 추적',COL.vp);
+   S.vp=Math.min(CFG.vpMax,S.vp+CFG.R.refund);pop(p.x,p.y,`+${CFG.R.refund} 기력`,COL.vp);}
+  if(q.link)linkHit(q.link);   // 스킬 직후 쓴 끝없는 추적도 D처럼 연계 공격
  }
+}
+// 연계 공격: 도착 지점 반경 3m 피해, 회복, 쌍검 E 다음이면 둔화, 쌍날검 E 다음이면 보호막
+function linkHit(link){const p=S.p,d=S.d;
+ vfx('whirl',{x:p.x,y:p.y,r:CFG.D.rad,dir:p.face,life:0.5});sfx('link');
+ S.st.links++;S.fx.push({k:'shape',h:{shape:'circle',r:CFG.D.rad},x:p.x,y:p.y,dir:0,c:COL.warn,age:0,life:0.35});
+ if(!hitTest({shape:'circle',r:CFG.D.rad},p.x,p.y,0))return;
+ S.st.hits++;d.flash=0.15;hitSpark(false);itemStack();pop(d.x,d.y,'연계',COL.warn);pop(p.x,p.y,'회복',COL.heal);
+ if(link.slot==='E'&&link.form==='dual')d.slow=0.75;
+ if(link.slot==='E'&&link.form==='double'){p.shield=1.5;pop(p.x,p.y,'보호막',COL.vp);}
 }
 // ---- 기본 공격 ----
 const range=f=>f==='dual'?CFG.dualRange:CFG.dualRange+CFG.dblBonus;
 function startAttack(){
  const p=S.p,f=p.form,aps=apsNow(f,S.r.on>0);
- p.atkCd=1/aps;const enh=S.eba;S.eba=false;if(enh)S.st.eba++;
- const g={enh,form:f,n:f==='dual'?2:1,hit:0};   // 한 번의 평타 (쌍검은 두 타)
- for(let i=0;i<g.n;i++)S.atks.push({t:i*CFG.dualGap,enh,form:f,i,g});
+ p.atkCd=1/aps;const enh=S.eba;S.eba=false;
+ const wu=CFG.baWind/aps;   // 선딜: 모션 시작부터 첫 타격까지. 공격 속도가 빠를수록 짧아짐
+ const g={enh,form:f,n:f==='dual'?2:1,hit:0,t0:S.t,wu};   // 한 번의 평타 (쌍검은 두 타)
+ for(let i=0;i<g.n;i++)S.atks.push({t:wu+i*CFG.dualGap,enh,form:f,i,g});
+ S.wind=g;
 }
 // 평타 도중 다른 행동을 하면 아직 안 나간 타는 취소. 강화 평타면 몇 타 들어갔는지 기록에 남김
-function cancelAtks(why){const g=S.atks.length?S.atks[0].g:null;S.atks.length=0;
- if(g&&g.enh&&g.hit<g.n){S.st.ebaCut++;log(`강화 평타 쌍검 ${g.hit}/${g.n}타 (${why} 끊김)`,COL.bad);pop(S.d.x,S.d.y,`${g.hit+1}타 끊김`,COL.bad);}}
+function cancelAtks(why){const g=S.atks.length?S.atks[0].g:null;S.atks.length=0;S.wind=null;
+ if(!g)return;
+ if(g.hit===0){S.p.atkCd=0;if(g.enh){S.eba=true;log(`강화 평타 선딜 중 취소 (${why} 끊김) · 강화 유지`,'#8a96a6');}return;}   // 타격 전이면 평타 자체가 취소: 공격 대기 시간과 강화 평타를 그대로 돌려줌
+ if(g.enh&&g.hit<g.n){S.st.ebaCut++;log(`강화 평타 쌍검 ${g.hit}/${g.n}타 (${why} 끊김)`,COL.bad);pop(S.d.x,S.d.y,`${g.hit+1}타 끊김`,COL.bad);}}
 function fireAtk(a){
- const p=S.p,d=S.d;a.g.hit++;
+ const p=S.p,d=S.d;a.g.hit++;if(a.i===0){S.wind=null;if(a.enh)S.st.eba++;}
  if(a.enh&&a.g.hit===a.g.n)log(a.form==='dual'?`강화 평타 쌍검 ${a.g.n}/${a.g.n}타`:'강화 평타 쌍날검',COL.warn);
  S.fx.push({k:'slash',x:p.x,y:p.y,dir:p.face,r:range(a.form),c:a.enh?COL.warn:COL[a.form],age:0,life:0.18});
  S.atkSide=-S.atkSide;const sd=S.atkSide,ac=a.enh?GOLD:CY;   // 블레어 주위를 도는 칼날 궤적과 허수아비에 남는 베인 자국 (인게임 녹화)
@@ -969,6 +980,8 @@ function draw(){
  ctx.lineCap='butt';
  if(S.shift>0){ctx.strokeStyle=COL.warn;ctx.lineWidth=3;ctx.beginPath();ctx.arc(PX,PY,PR+6,-Math.PI/2,-Math.PI/2+Math.PI*2*S.shift/CFG.shift);ctx.stroke();}
  if(p.shield>0&&!FX)ring(PX,PY,PR+11,rgba(COL.vp,.85),2);
+ if(S.wind){const g=S.wind,k=Math.min(1,(S.t-g.t0)/g.wu);   // 평타 선딜: 블레어 주위 얇은 고리가 차면 타격
+  ctx.strokeStyle=rgba(g.enh?GOLD:'#ffffff',0.8);ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(PX,PY,PR+6,-Math.PI/2,-Math.PI/2+Math.PI*2*k);ctx.stroke();}
  if(p.shield>0&&FX){const al=Math.min(1,p.shield/0.3),rr=PR+12+Math.sin(S.t*8)*1.5,g=ctx.createRadialGradient(PX-rr*0.3,PY-rr*0.35,rr*0.1,PX,PY,rr);
   g.addColorStop(0,rgba(WH,0.25*al));g.addColorStop(0.7,rgba(CY,0.12*al));g.addColorStop(1,rgba(CY,0.55*al));ctx.fillStyle=g;ctx.beginPath();ctx.arc(PX,PY,rr,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle=rgba(WH,0.6*al);ctx.lineWidth=1.5;ctx.stroke();
@@ -1048,8 +1061,9 @@ function drawHUD(aw){
   box(bx+i*(bw+gap),by,{key:k,icon:ICON[k+'_'+f],name:def.name,cost:String(def.vp),costOk:S.vp>=def.vp,cd:mc,max:Math.max(S.cdMax[k][f],S.lkMax[k][f],0.01),border:col,glow:S.shift>0?COL.warn:null,
    sub:`${FN[o]} ${oc>0?oc.toFixed(1)+'초':'준비'}`,subC:oc>0?'#7f8ea3':rgba(COL[o],.9)});});
  const rOn=S.r.on>0;
+ const rLink=rOn&&!S.r.hunt&&linkSrc();
  box(bx+3*(bw+gap),by,{key:'R',icon:rOn&&!S.r.hunt?ICON.R2:ICON.R1,name:rOn?(S.r.hunt?'추적 사용함':'끝없는 추적'):'XMS-5 활성화',cost:rOn&&!S.r.hunt?'기력 전부':'',costOk:true,
-  cd:rOn?0:S.r.cd,max:haste(CFG.R.cd),border:COL.vp,glow:rOn?COL.vp:null,center:rOn?S.r.on.toFixed(1):'',sub:rOn?(S.d.det?'대상 탐지됨':'8m 안으로'):''});
+  cd:rOn?0:S.r.cd,max:haste(CFG.R.cd),border:COL.vp,glow:rLink?COL.warn:rOn?COL.vp:null,center:rOn?S.r.on.toFixed(1):'',sub:rLink?'연계 가능':rOn?(S.d.det?'대상 탐지됨':'8m 안으로'):'',subC:rLink?COL.warn:undefined});
  const dbl=S.dChain&&S.t-S.lastD<CFG.D.win,dc=dbl?CFG.D.vp*2:CFG.D.vp;
  box(bx+4*(bw+gap),by,{key:keyShort(keys.d),name:'시프트 러시',cost:String(dc),costOk:S.vp>=dc,cd:S.dCd,max:CFG.D.cd,border:COL[o],glow:p.motion?COL.warn:null,
   center:linkSrc()?'연계!':'',sub:dbl?`2배 ${(CFG.D.win-(S.t-S.lastD)).toFixed(1)}초`:(!p.motion&&linkSrc())?`연계 ${(CFG.D.grace-(S.t-S.lastCast.t)).toFixed(1)}초`:`→ ${FN[o]}`,subC:dbl?COL.bad:(!p.motion&&linkSrc())?COL.warn:rgba(COL[o],.9)});
