@@ -25,47 +25,54 @@ canvas{display:block;width:100vw;height:100vh;cursor:none}
 <style>
 #menu{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,9,14,.74)}
 #menu.hide{display:none}
-.card{width:min(1240px,96vw);max-height:94vh;overflow:auto;background:#121a24;border:1px solid #263345;border-radius:14px;padding:28px 30px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card{width:min(1240px,96vw);max-height:94vh;overflow:auto;background:#101821;border:1px solid #243246;border-radius:16px;padding:24px 26px 22px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
 .card h1{margin:0 0 4px;font-size:32px;line-height:1.1;text-wrap:balance}
-.card p{margin:0 0 16px;color:#a9b4c2}
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;align-items:start}
+.card p{margin:0 0 16px;color:#9aa7b6;font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.cols>div{background:#0c131b;border:1px solid #1d2a3a;border-radius:12px;padding:14px 16px 6px}   /* 칸마다 카드 */
 @media(max-width:1100px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:720px){.cols{grid-template-columns:minmax(0,1fr);gap:8px}}
-.item{border:1px solid #2f4560;border-radius:10px;padding:8px 12px 2px;margin-bottom:14px;background:#0f1620}
+@media(max-width:720px){.cols{grid-template-columns:minmax(0,1fr);gap:10px}}
+.item{margin:0}
 .item b{color:var(--warn)}
-.keys{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0 0 14px;font-size:14px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:2px 0 6px;font-size:13.5px;color:#cfd8e3}
 .keys b{color:var(--warn);white-space:nowrap}
-label{display:block;font-weight:700;margin-bottom:2px}
+.kchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px;font-size:12.5px;color:#b8c4d2}   /* 자주 안 쓰는 키는 한 줄에 */
+.kchips span{padding:3px 8px;border-radius:6px;background:#121c27;white-space:nowrap}.kchips b{color:var(--warn)}
+label{display:block;font-weight:400;font-size:14px;color:#dbe4ee;margin:12px 0 0}
 .row{display:flex;gap:12px;align-items:center}
 .vl{margin:0;flex:none;width:3em}
-input[type=range]{flex:1;accent-color:var(--dual);height:36px}
-#sv,#ev,#apsv,#cdrv,#mvv,#volv{width:4ch;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
-.hint{font-size:13px;color:#8a96a6;margin:2px 0 12px}
-.sec{font-weight:700;margin:4px 0 8px;color:#cfe0ee;font-size:13px;letter-spacing:.02em;border-bottom:1px solid #22324a;padding-bottom:4px}
-.bind{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;margin-bottom:8px}
-kbd{min-width:3.4em;text-align:center;padding:7px 10px;border-radius:8px;background:#0c1118;border:1px solid #2f4560;font:700 14px/1 "Noto Sans KR",system-ui,sans-serif;color:var(--warn)}
-button.ghost{background:transparent;color:var(--ink);border:1px solid #2f4560;min-height:40px;padding:0 16px}
+input[type=range]{flex:1;accent-color:var(--dual);height:30px}
+#sv,#ev,#apsv,#cdrv,#mvv,#volv,#dspdv{min-width:3.6em;text-align:center;font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;padding:3px 6px;border-radius:6px;background:#141e2a;color:#e8f6ff}
+.hint{font-size:12.5px;color:#8190a4;margin:2px 0 10px;line-height:1.55}
+.sec{font-weight:700;margin:0 0 4px;color:#eef4fa;font-size:14px;padding:0 0 8px;border-bottom:1px solid #1d2a3a}
+.sec~.sec{margin-top:14px}
+.bind{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;min-height:46px;margin:0;font-size:14px;color:#dbe4ee}
+kbd{min-width:3.4em;text-align:center;padding:7px 10px;border-radius:8px;background:#080d13;border:1px solid #2a3b50;font:700 14px/1 "Noto Sans KR",system-ui,sans-serif;color:var(--warn)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid #2a3b50;min-height:36px;padding:0 14px;font-size:13px}
+button.ghost:hover{border-color:var(--dual);color:var(--dual)}
 button.ghost.wait{border-color:var(--warn);color:var(--warn)}
-.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin:4px 0 4px}
-.seg{display:inline-flex;border:1px solid #2f4560;border-radius:10px;overflow:hidden}
-.seg button{background:transparent;color:#a9b4c2;border-radius:0;min-height:40px;padding:0 12px;font-size:13px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:46px;margin:0;font-size:14px;color:#dbe4ee}
+.seg{display:inline-flex;gap:2px;padding:3px;background:#080d13;border:1px solid #223144;border-radius:10px}   /* 알약 모양 선택 버튼 */
+.seg button{background:transparent;color:#9aa9bb;border-radius:7px;min-height:34px;padding:0 12px;font-size:13px}
+.seg button:hover{color:#e8edf3}
 .seg button.on{background:var(--dual);color:#04131a}
-.opt.off,.row.off,.bind.off{opacity:.45;pointer-events:none}
+.opt.off,.row.off,.bind.off{opacity:.38;pointer-events:none}
 .ver{display:inline-block;vertical-align:middle;margin-left:8px;padding:3px 10px;border-radius:999px;border:1px solid #2f4560;color:#9fb0c4;font-size:13px;font-weight:700}
-#note{font-size:13px;color:#8a96a6;margin:2px 0 12px}
+#note{font-size:12.5px;color:#8190a4;margin:2px 0 10px;line-height:1.55}
 button{font:inherit;font-weight:700;min-height:44px;padding:0 26px;border-radius:10px;border:0;background:var(--dual);color:#04131a;cursor:pointer}
 button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
-.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px -26px -22px;padding:12px 26px 16px;position:sticky;bottom:-22px;background:linear-gradient(rgba(16,24,33,.85),#101821 35%);border-top:1px solid #1a2636;z-index:1}   /* 시작 버튼은 스크롤해도 항상 보임 */
 .fb{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #2f4560;color:#e8edf3;text-decoration:none;font-weight:700;font-size:14px}
 .fb:hover{border-color:var(--dual);color:var(--dual)}
 .credit{font-size:12px;color:#6f7d90}
 .mhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
-.tabs{display:inline-flex;border:1px solid #2f4560;border-radius:10px;overflow:hidden}
-.tabs .tab{background:transparent;color:#a9b4c2;border-radius:0;min-height:40px;padding:0 18px;font-size:14px}
-.tabs .tab.on{background:var(--dual);color:#04131a}
+.tabs{display:inline-flex;gap:2px;padding:3px;background:#080d13;border:1px solid #223144;border-radius:12px}
+.tabs .tab{background:transparent;color:#9aa9bb;border-radius:9px;min-height:38px;padding:0 16px;font-size:14px}
+.tabs .tab:hover{color:#e8edf3}
+.tabs .tab.on{background:#1f3042;color:#ffffff;box-shadow:inset 0 0 0 1px #2f4a63}
 .tabhide{display:none!important}
 .kw{font-size:12px;color:var(--warn);margin:-2px 0 10px;line-height:1.45}
-.kmsg{min-height:3.2em;padding:10px 12px;border:1px solid #2f4560;border-radius:10px;background:#0c1118;color:#cfe0ee;font-size:13px;line-height:1.5}
+.kmsg{min-height:3.2em;padding:10px 12px;border:1px solid #223144;border-radius:10px;background:#080d13;color:#cfe0ee;font-size:13px;line-height:1.5}
 .kmsg.warn{border-color:var(--warn);color:var(--warn)}
 .notes{columns:2;column-gap:22px}
 @media(max-width:900px){.notes{columns:1}}
@@ -84,12 +91,12 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
 .ver{cursor:pointer}
 .ol small{display:block;font-size:12px;color:#8a96a6;font-weight:400;line-height:1.4}
 .fxrow{margin:2px 0 8px}
-.klist{margin:10px 0 0;padding-left:18px;color:#a9b4c2;font-size:13px;line-height:1.55}.klist li{margin-bottom:6px}.klist b{color:#cfe0ee}
+.klist{margin:8px 0 4px;padding-left:18px;color:#a9b4c2;font-size:13px;line-height:1.55}.klist li{margin-bottom:6px}.klist b{color:#cfe0ee}
 </style>
 <div id="menu">
  <div class="card">
   <div class="mhead"><h1>블레어 스킬 연습장 <span class="ver" id="verTag" role="button" tabindex="0" title="패치노트 보기"></span></h1>
-   <div class="tabs"><button type="button" class="tab on" data-tab="main">게임 설정</button><button type="button" class="tab" data-tab="keys">키 설정</button><button type="button" class="tab" data-tab="fx">이펙트</button><button type="button" class="tab" data-tab="notes">패치노트</button></div></div>
+   <div class="tabs"><button type="button" class="tab on" data-tab="main">게임 설정</button><button type="button" class="tab" data-tab="dummy">허수아비</button><button type="button" class="tab" data-tab="keys">키 설정</button><button type="button" class="tab" data-tab="fx">이펙트</button><button type="button" class="tab" data-tab="notes">패치노트</button></div></div>
   <p>허수아비를 상대로 폼 전환, 시프트, 연계 캔슬을 연습해요.</p>
   <div class="cols" id="tabMain">
   <div>
@@ -102,29 +109,12 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
    <b>R</b><span>XMS-5 활성화 · 다시 누르면 끝없는 추적 (폼 전환 + 시프트 · 스킬 직후면 연계)</span>
    <b id="kn-f">F</b><span>블링크 · 커서 쪽 최대 3m 순간이동</span>
    <b id="tgName">T</b><span id="tgDesc">대상 공격</span>
-   <b id="kn-s">S</b><span>정지</span>
-   <b id="kn-cam">Y</b><span>카메라 고정 켜기/끄기</span>
-   <b id="kn-hold">Space</b><span>누르는 동안 카메라 고정</span>
-   <b id="kn-rs">Backspace</b><span>초기화 (쿨다운·기력·위치)</span>
-   <b>Esc</b><span>이 메뉴</span>
   </div>
+  <div class="kchips"><span><b id="kn-s">S</b> 정지</span><span><b id="kn-cam">Y</b> 카메라 고정</span><span><b id="kn-hold">Space</b> 누르는 동안 고정</span><span><b id="kn-rs">Backspace</b> 초기화</span><span><b>Esc</b> 메뉴</span></div>
   <div class="sec">소리</div>
   <div class="opt"><span>효과음</span><div class="seg" data-k="snd"><button type="button" data-v="on">켜기</button><button type="button" data-v="off">끄기</button></div></div>
   <div class="row"><label for="vol" class="vl">음량</label><input id="vol" type="range" min="0" max="100" step="5" value="50"><span id="volv">50</span></div>
   <div class="hint">녹음 없이 브라우저에서 직접 합성한 소리예요</div>
-  </div>
-  <div>
-  <div class="sec">대상 공격 키</div>
-  <div class="opt"><span>대상 공격 키 사용</span><div class="seg" data-k="tg"><button type="button" data-v="on">켜기</button><button type="button" data-v="off">끄기</button></div></div>
-  <div class="hint" id="tgHint"></div>
-  <div class="sec">화면</div>
-  <label for="sens">마우스 감도</label>
-  <div class="row"><input id="sens" type="range" min="0.2" max="3" step="0.05" value="1"><span id="sv">1.00</span></div>
-  <div id="note">게임 화면을 클릭하면 마우스가 고정되고 감도가 적용돼요.</div>
-  <label for="edge">화면 이동 속도</label>
-  <div class="row"><input id="edge" type="range" min="5" max="40" step="1" value="18"><span id="ev">18</span></div>
-  <div class="hint">카메라 고정을 끄고 마우스를 화면 끝으로 밀 때 속도 (m/초)</div>
-  <div class="hint">이펙트를 켜고 끄는 건 위의 <b style="color:var(--warn)">이펙트</b> 탭에 모았어요.</div>
   </div>
   <div>
   <div class="sec">캐릭터</div>
@@ -142,11 +132,24 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
    <div class="opt"><span><b>간장과 막야</b> · 현란함</span><div class="seg" data-k="item"><button type="button" data-v="on">켜기</button><button type="button" data-v="off">끄기</button></div></div>
    <div class="hint">기본 공격이나 스킬로 피해를 주면 3초 동안 이동 속도 +3% 중첩 (최대 8중첩 +24%). 계속 피해를 주는 스킬은 1초에 1번. 공격력·공격 속도는 적용하지 않아요.</div>
   </div>
+  </div>
+  <div>
   <div class="sec">전술 스킬</div>
   <div class="item">
    <div class="opt"><span><b>블링크</b> · <span id="kn-f2">F</span></span><div class="seg" data-k="blink"><button type="button" data-v="1">1레벨</button><button type="button" data-v="2">2레벨</button></div></div>
    <div class="hint" id="blinkHint"></div>
   </div>
+  <div class="sec">대상 공격 키</div>
+  <div class="opt"><span>대상 공격 키 사용</span><div class="seg" data-k="tg"><button type="button" data-v="on">켜기</button><button type="button" data-v="off">끄기</button></div></div>
+  <div class="hint" id="tgHint"></div>
+  <div class="sec">화면</div>
+  <label for="sens">마우스 감도</label>
+  <div class="row"><input id="sens" type="range" min="0.2" max="3" step="0.05" value="1"><span id="sv">1.00</span></div>
+  <div id="note">게임 화면을 클릭하면 마우스가 고정되고 감도가 적용돼요.</div>
+  <label for="edge">화면 이동 속도</label>
+  <div class="row"><input id="edge" type="range" min="5" max="40" step="1" value="18"><span id="ev">18</span></div>
+  <div class="hint">카메라 고정을 끄고 마우스를 화면 끝으로 밀 때 속도 (m/초)</div>
+  <div class="hint">이펙트를 켜고 끄는 건 위의 <b style="color:var(--warn)">이펙트</b> 탭에 모았어요.</div>
   </div>
   </div>
   <div class="cols tabhide" id="tabKeys">
@@ -212,6 +215,33 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
   <button type="button" class="ghost" id="fxreset">이펙트 설정 기본값으로</button>
   </div>
   </div>
+  <div class="cols tabhide" id="tabDummy">
+  <div>
+  <div class="sec">움직임</div>
+  <div class="opt"><span>허수아비 이동</span><div class="seg" data-k="dmv"><button type="button" data-v="on">켜기</button><button type="button" data-v="off">끄기</button></div></div>
+  <div class="opt" id="dpatRow"><span>이동 패턴</span><div class="seg" data-k="dpat"><button type="button" data-v="line">왕복</button><button type="button" data-v="circle">원</button><button type="button" data-v="wander">무작위</button><button type="button" data-v="flee">도망</button></div></div>
+  <label for="dspd">이동 속도</label>
+  <div class="row" id="dspdRow"><input id="dspd" type="range" min="0.5" max="4" step="0.1" value="2"><span id="dspdv">2.0</span></div>
+  <div class="hint" id="dmvHint"></div>
+  </div>
+  <div>
+  <div class="sec">공격</div>
+  <div class="opt"><span>허수아비 공격</span><div class="seg" data-k="datk"><button type="button" data-v="on">켜기</button><button type="button" data-v="off">끄기</button></div></div>
+  <div class="opt" id="ddiffRow"><span>난이도</span><div class="seg" data-k="ddiff"><button type="button" data-v="easy">쉬움</button><button type="button" data-v="normal">보통</button><button type="button" data-v="hard">어려움</button></div></div>
+  <div class="hint" id="datkHint"></div>
+  </div>
+  <div>
+  <div class="sec">안내</div>
+  <ul class="klist">
+   <li><b>공격</b>: 빨간 직사각형(길이 7m, 폭 1.5m)이 허수아비 쪽부터 차오르고, 다 차는 순간 몸이 닿아 있으면 스턴이에요.</li>
+   <li><b>스턴 중</b>에는 이동·평타·스킬을 못 쓰고, 하던 동작과 미리 눌러 둔 입력도 끊겨요.</li>
+   <li>걸어서 빠지거나 D, 블링크, 끝없는 추적으로 피하세요. 공격 횟수와 피한 횟수는 화면 왼쪽 위에 나와요.</li>
+   <li>끝없는 추적은 움직이는 허수아비를 따라가서 내려요.</li>
+   <li>초기화 키를 누르면 허수아비가 제자리로 돌아가요.</li>
+   <li>인게임에는 없는 연습용 기능이에요.</li>
+  </ul>
+  </div>
+  </div>
   <div class="tabhide" id="tabNotes"><div class="notes" id="noteList"></div></div>
   <div class="actions">
    <button id="go" type="button">시작</button>
@@ -239,6 +269,12 @@ const OTHER={dual:'double',double:'dual'};
 // 수치: 나무위키 기준. "가정"은 위키에 없어 임시로 넣은 값
 // 패치노트: 공개 링크에 새로 올릴 때마다 맨 위에 하나 추가 (no가 1씩 올라감). 맨 위 항목이 현재 패치
 const NOTES=[
+ {no:33,date:'2026-12-06',title:'허수아비 이동·공격, 메뉴 정리',items:[
+  '메뉴에 <b>허수아비</b> 탭을 추가했어요. 허수아비가 왕복·원·무작위·도망 패턴으로 움직이고, 속도를 0.5~4m/초로 바꿀 수 있어요.',
+  '허수아비 공격: 빨간 직사각형 경고가 다 차면 판정이 나가고, 맞으면 스턴에 걸려요. 쉬움·보통·어려움이 있고, 어려움은 움직이는 방향을 예측해서 노려요.',
+  '스턴 중에는 이동·평타·스킬을 못 써요. 허수아비 공격 횟수와 피한 횟수, 스턴 횟수가 화면 왼쪽 위에 나와요.',
+  '끝없는 추적은 움직이는 허수아비를 따라가서 내려요. 쌍검 E에 맞은 허수아비는 잠깐 느려져요.',
+  '메뉴를 정리했어요. 칸마다 카드로 나누고 설정 줄과 선택 버튼 모양을 통일했어요. 시작 버튼은 스크롤해도 항상 보여요.']},
  {no:32,date:'2026-12-06',title:'쌍검 평타 선딜 측정값 적용',items:[
   '쌍검 평타 선딜을 인게임 녹화로 다시 재서 맞췄어요 (평타 주기의 약 21%). 예: 쌍검 스탯 1.33이면 0.20초, R을 켜서 1.5면 0.18초. 쌍날검은 그대로예요.']},
  {no:31,date:'2026-12-06',title:'공격 속도를 인게임 기준으로',items:[
@@ -316,6 +352,8 @@ const CFG={
  shift:2.5,shiftVP:30,
  ebaCdr:{dual:0.10,double:0.20},ebaVP:{dual:15,double:30},
  D:{cd:0.2,vp:40,win:5,min:1,max:3,speed:11,rad:3,grace:1.0},   // grace: 스킬 시전 후 이 시간 안이면 이동했어도 D가 연계로 나감 (사용자 피드백)
+ dm:{home:{x:20,y:20},line:4,orbit:4,wander:6,flee:7,leash:9,slowMul:0.6,range:9,rect:{len:7,wid:1.5},   // 허수아비 움직임·공격 (연습용, 인게임 아님). 쌍검 E 둔화 중에는 40% 느려짐 (가정)
+  diff:{easy:{tele:1.0,cd:4.0,stun:0.75,lead:0},normal:{tele:0.75,cd:3.0,stun:1.0,lead:0},hard:{tele:0.55,cd:2.2,stun:1.25,lead:0.6}}},
  R:{cd:60,dur:15,detect:8,lose:30,as:0.30,range:7.5,around:2.5,speed:22,rad:2.5,refund:60,windup:0.27}, // windup: 끝없는 추적 도약 전 기 모으는 시간 (인게임 녹화)
  B:{range:3,cd:[90,45],spd:0.15,spdDur:2.5}  // 블링크 (영문·일본 위키): 3m, 쿨다운 1레벨 90초 / 2레벨 45초, 2레벨은 2.5초 동안 이동 속도 +15%·충돌 무시
 };
@@ -346,7 +384,7 @@ let S;
 function reset(){
  S={t:0,
   p:{x:AR.w/2-8,y:AR.h/2,face:0,form:'dual',move:null,amove:null,target:false,motion:null,dash:null,shield:0,atkCd:0},
-  d:{x:AR.w/2,y:AR.h/2,slow:0,def:0,det:false,flash:0},
+  d:{x:AR.w/2,y:AR.h/2,slow:0,def:0,det:false,flash:0,face:Math.PI,ai:newAI()},
   cam:{x:AR.w/2-8,y:AR.h/2},
   vp:CFG.vpMax,vpAcc:0,
   cd:{Q:{dual:0,double:0},W:{dual:0,double:0},E:{dual:0,double:0}},cdMax:{Q:{dual:0,double:0},W:{dual:0,double:0},E:{dual:0,double:0}},
@@ -354,7 +392,7 @@ function reset(){
   dCd:0,lastD:-99,dChain:false,shift:0,eba:false,
   r:{cd:0,on:0,hunt:false},b:{cd:0,max:0,spd:0},lastCast:null,wind:null,
   insts:[],fx:[],pops:[],atks:[],log:[],buf:null,vfx:[],parts:[],rfx:null,atkSide:1,it:{stacks:0,t:0},
-  st:{hits:0,links:0,shifts:0,eba:0,ebaCut:0},msg:null,ebaFx:null};
+  st:{hits:0,links:0,shifts:0,eba:0,ebaCut:0,dAtk:0,dodged:0,stunned:0},msg:null,ebaFx:null,stun:0};
  logScroll=0;
  log('초기화','#8a96a6');
 }
@@ -380,6 +418,10 @@ const FXO0={ebaHit:true,ebaBig:true,ebaAura:true,baDim:true,wind:true,txtBa:true
 let FXO=Object.assign({},FXO0);
 try{const o=JSON.parse(localStorage.getItem('blair_fxo')||'{}');for(const k in FXO0)if(typeof o[k]==='boolean')FXO[k]=o[k];}catch(e){}
 const saveFxo=()=>{try{localStorage.setItem('blair_fxo',JSON.stringify(FXO))}catch(e){}};
+// 허수아비 탭: 이동(패턴, 속도), 공격(난이도)
+let dmMove=false,dmPat='wander',dmSpd=2,dmAtk=false,dmDiff='normal';
+try{dmMove=localStorage.getItem('blair_dmove')==='1';dmAtk=localStorage.getItem('blair_datk')==='1';const pt=localStorage.getItem('blair_dpat');if(['line','circle','wander','flee'].includes(pt))dmPat=pt;
+ const sp=parseFloat(localStorage.getItem('blair_dspd'));if(sp>=0.5&&sp<=4)dmSpd=sp;const df=localStorage.getItem('blair_ddiff');if(['easy','normal','hard'].includes(df))dmDiff=df;}catch(e){}
 let cdrStat=0,showHit=true,fxMode='fx',apsBase=CFG.aps,moveBase=CFG.move,itemOn=false,blinkLv=1;
 try{const v=parseFloat(localStorage.getItem('blair_cdr'));if(v>=0&&v<=100)cdrStat=v;showHit=localStorage.getItem('blair_hit')!=='0';if(localStorage.getItem('blair_fx')==='clean')fxMode='clean';const av=parseFloat(localStorage.getItem('blair_as'));if(av>=0.5&&av<=2.5)apsBase=av;const mvs=parseFloat(localStorage.getItem('blair_move'));if(mvs>=2.5&&mvs<=5)moveBase=mvs;itemOn=localStorage.getItem('blair_item')==='1';if(localStorage.getItem('blair_blink')==='2')blinkLv=2;}catch(e){}
 const haste=c=>c*100/(100+cdrStat);
@@ -398,13 +440,17 @@ function showOpts(){$('cdrv').textContent=String(cdrStat);$('cdr').value=cdrStat
  $('apsHint').textContent=`스탯창: 쌍날검 ${asStat('double',false).toFixed(2)} · 쌍검 ${asStat('dual',false).toFixed(2)} · R 중 +${(CFG.asBase*CFG.R.as).toFixed(2)} → 평타 주기 쌍날검 ${(1/apsNow('double',false)).toFixed(2)}초 · 쌍검 ${(1/apsNow('dual',false)).toFixed(2)}초 (1타→2타 ${(CFG.dualGap/apsNow('dual',false)).toFixed(3)}초)`;
  $('fxHint').textContent=fxMode==='fx'?'영상 연출을 참고한 이펙트예요. 아래에서 판정 범위 선을 켜고 끌 수 있어요':'판정 범위 도형만 깜빡이는 처음 버전이에요 (판정 범위 항상 표시)';
  $('hitRow').classList.toggle('off',fxMode==='clean');
+ $('dspd').value=dmSpd;$('dspdv').textContent=dmSpd.toFixed(1);$('dpatRow').classList.toggle('off',!dmMove);$('dspdRow').classList.toggle('off',!dmMove);$('ddiffRow').classList.toggle('off',!dmAtk);
+ $('dmvHint').textContent=({line:'제자리에서 좌우 4m를 오가요.',circle:'반지름 4m 원을 따라 돌아요.',wander:'주변 6m 안을 걷다가 잠깐 멈추기를 반복해요.',flee:'블레어가 7m 안에 오면 반대쪽으로 도망가요.'})[dmPat]+` 블레어 기본 이동 속도는 ${moveBase.toFixed(2)}m/초. 쌍검 E에 맞으면 40% 느려져요 (가정).`;
+ {const D=CFG.dm.diff[dmDiff];$('datkHint').textContent=`경고 ${D.tele}초 · ${D.cd}초마다 · 맞으면 스턴 ${D.stun}초 · ${D.lead?'움직이는 방향을 예측해서 노림':'지금 위치를 노림'} · 9m 안에서만 공격`;}
  $('vol').value=Math.round(vol*100);$('volv').textContent=String(Math.round(vol*100));$('vol').closest('.row').classList.toggle('off',!sndOn);
  showKeys();
  $('blinkHint').textContent=blinkLv===1?'커서 쪽으로 최대 3m 순간이동 · 쿨다운 90초 · 쿨다운 감소 스탯 영향 없음 (가정)':'쿨다운 45초 · 쓰고 나서 2.5초 동안 이동 속도 +15%, 허수아비와 부딪히지 않음';
- for(const g of document.querySelectorAll('.seg')){const k=g.dataset.k,v=k==='hit'?(showHit?'on':'off'):k==='item'?(itemOn?'on':'off'):k==='blink'?String(blinkLv):k==='snd'?(sndOn?'on':'off'):k==='tg'?(tgOn?'on':'off'):k==='fxo'?(FXO[g.dataset.o]?'on':'off'):fxMode;for(const b of g.children)b.classList.toggle('on',b.dataset.v===v);}}
+ for(const g of document.querySelectorAll('.seg')){const k=g.dataset.k,v=k==='hit'?(showHit?'on':'off'):k==='item'?(itemOn?'on':'off'):k==='blink'?String(blinkLv):k==='snd'?(sndOn?'on':'off'):k==='tg'?(tgOn?'on':'off'):k==='fxo'?(FXO[g.dataset.o]?'on':'off'):k==='dmv'?(dmMove?'on':'off'):k==='datk'?(dmAtk?'on':'off'):k==='dpat'?dmPat:k==='ddiff'?dmDiff:fxMode;for(const b of g.children)b.classList.toggle('on',b.dataset.v===v);}}
 $('aps').addEventListener('input',()=>{apsBase=parseFloat($('aps').value);try{localStorage.setItem('blair_as',String(apsBase))}catch(e){}showOpts();});
 $('vol').addEventListener('input',()=>{vol=parseFloat($('vol').value)/100;if(MG)MG.gain.value=vol;try{localStorage.setItem('blair_vol',String(vol))}catch(e){}$('volv').textContent=String(Math.round(vol*100));});
 $('vol').addEventListener('change',()=>{audioInit();setTimeout(()=>sfx('baDouble'),40);});   // 손을 떼면 미리 듣기
+$('dspd').addEventListener('input',()=>{dmSpd=parseFloat($('dspd').value);try{localStorage.setItem('blair_dspd',String(dmSpd))}catch(e){}showOpts();});
 $('mv').addEventListener('input',()=>{moveBase=parseFloat($('mv').value);try{localStorage.setItem('blair_move',String(moveBase))}catch(e){}showOpts();});
 // 간장과 막야 켜기/끄기 (끄면 중첩 제거)
 function setItem(on,toast){itemOn=on;try{localStorage.setItem('blair_item',on?'1':'0')}catch(e){}if(S){S.it.stacks=0;S.it.t=0;if(toast){warn(on?'간장과 막야 켜짐':'간장과 막야 꺼짐',COL.warn);log(on?'간장과 막야 켜짐':'간장과 막야 꺼짐','#8a96a6');}}}
@@ -464,6 +510,9 @@ const SFX={
  link:()=>{whoosh(0,0.3,1200,500,0.9,0.45);thump(0,110,50,0.25,0.45);bell(0.01,1040,0.4,0.12);}, // D 연계 도착
  r:()=>{swell(0,0.7,45,90,0.22);whoosh(0.05,0.8,200,2600,0.8,0.35);chirp(0.25,900,2200,0.6,0.05,'sine');bell(0.3,1480,0.8,0.1);}, // R 활성화
  hunt:()=>{swell(0,0.3,70,160,0.18);whoosh(0,0.3,400,1800,1.2,0.25);whoosh(CFG.R.windup,0.3,600,3000,0.9,0.45);}, // 끝없는 추적: 기 모으기 → 도약
+ dmWarn:()=>{chirp(0,520,760,0.16,0.08,'triangle');chirp(0.09,520,760,0.16,0.06,'triangle');},   // 허수아비 공격 경고
+ dmHit:()=>{whoosh(0,0.22,500,2200,1.1,0.4);thump(0.01,110,45,0.22,0.4);},   // 허수아비 공격 판정
+ stun:()=>{bell(0,330,0.6,0.22,[[1,1],[2.4,0.5],[4.1,0.2]]);chirp(0.04,900,600,0.3,0.06,'sine');},   // 스턴
  huntLand:()=>{thump(0,95,35,0.45,0.75);whoosh(0,0.5,2400,300,0.7,0.5);bell(0.02,620,0.7,0.14);}, // 끝없는 추적 착지
  blink:()=>{chirp(0,1800,4200,0.12,0.16,'triangle');whoosh(0,0.12,6000,3000,2,0.18);chirp(0.06,3200,1600,0.2,0.1,'sine');}, // 블링크
 };
@@ -473,6 +522,10 @@ for(const g of document.querySelectorAll('.seg'))for(const b of g.children)b.add
  if(g.dataset.k==='hit'){showHit=b.dataset.v==='on';try{localStorage.setItem('blair_hit',showHit?'1':'0')}catch(e){}}
  else if(g.dataset.k==='fx'){fxMode=b.dataset.v;try{localStorage.setItem('blair_fx',fxMode)}catch(e){}}
  else if(g.dataset.k==='fxo'){FXO[g.dataset.o]=b.dataset.v==='on';saveFxo();}
+ else if(g.dataset.k==='dmv'){dmMove=b.dataset.v==='on';try{localStorage.setItem('blair_dmove',dmMove?'1':'0')}catch(e){}if(S&&!dmMove)dmHome();}   // 이동을 끄면 제자리로
+ else if(g.dataset.k==='datk'){dmAtk=b.dataset.v==='on';try{localStorage.setItem('blair_datk',dmAtk?'1':'0')}catch(e){}if(S){S.d.ai.cast=null;S.d.ai.cd=1.5;}}
+ else if(g.dataset.k==='dpat'){dmPat=b.dataset.v;try{localStorage.setItem('blair_dpat',dmPat)}catch(e){}if(S){S.d.ai.goal=null;S.d.ai.wait=0;}}
+ else if(g.dataset.k==='ddiff'){dmDiff=b.dataset.v;try{localStorage.setItem('blair_ddiff',dmDiff)}catch(e){}}
  else if(g.dataset.k==='item')setItem(b.dataset.v==='on',false);
  else if(g.dataset.k==='tg'){tgOn=b.dataset.v==='on';try{localStorage.setItem('blair_tg',tgOn?'1':'0')}catch(e){}if(!tgOn&&capture==='tg')endCapture();}
  else if(g.dataset.k==='snd'){sndOn=b.dataset.v==='on';try{localStorage.setItem('blair_snd',sndOn?'1':'0')}catch(e){}if(sndOn){audioInit();setTimeout(()=>sfx('baDouble'),40);}}
@@ -559,16 +612,16 @@ addEventListener('mousedown',e=>{if(e.button===3||e.button===4)e.preventDefault(
 addEventListener('contextmenu',e=>{if(capture)e.preventDefault();});
 // 탭 전환
 for(const t of document.querySelectorAll('.tab'))t.addEventListener('click',()=>{const k=t.dataset.tab;if(capture)endCapture();
- for(const x of document.querySelectorAll('.tab'))x.classList.toggle('on',x===t);$('tabMain').classList.toggle('tabhide',k!=='main');$('tabKeys').classList.toggle('tabhide',k!=='keys');$('tabFx').classList.toggle('tabhide',k!=='fx');$('tabNotes').classList.toggle('tabhide',k!=='notes');});
+ for(const x of document.querySelectorAll('.tab'))x.classList.toggle('on',x===t);$('tabMain').classList.toggle('tabhide',k!=='main');$('tabKeys').classList.toggle('tabhide',k!=='keys');$('tabFx').classList.toggle('tabhide',k!=='fx');$('tabDummy').classList.toggle('tabhide',k!=='dummy');$('tabNotes').classList.toggle('tabhide',k!=='notes');});
 $('fxreset').addEventListener('click',()=>{FXO=Object.assign({},FXO0);saveFxo();fxMode='fx';showHit=true;try{localStorage.setItem('blair_fx','fx');localStorage.setItem('blair_hit','1')}catch(e){}showOpts();});
 // 대상 공격 키: 커서와 상관없이 허수아비를 평타 대상으로 (허수아비를 우클릭한 것과 같음)
-function targetAttack(){const p=S.p;if(!(p.motion&&p.motion.inst.def.mobile))cmdMotion();
+function targetAttack(){const p=S.p;if(S.stun>0)return;if(!(p.motion&&p.motion.inst.def.mobile))cmdMotion();
  p.target=true;p.move=null;p.amove=null;S.fx.push({k:'click',x:S.d.x,y:S.d.y,c:COL.bad,age:0,life:0.35});}
 function resetCd(){const p=S.p,d=S.d;
  for(const k of ['Q','W','E'])for(const g of ['dual','double']){S.cd[k][g]=0;S.lk[k][g]=0;}S.dCd=0;S.r.cd=0;S.b.cd=0;S.b.spd=0;
  // 지속 중인 효과도 모두 걷어내고 기본 상태로 (R 버프, 시프트, 강화 평타, D 2배, 보호막, 허수아비 디버프·탐지, 진행 중인 스킬)
  S.r.on=0;S.r.hunt=false;S.shift=0;S.eba=false;S.dChain=false;p.shield=0;S.lastCast=null;
- d.slow=0;d.def=0;d.det=false;
+ d.slow=0;d.def=0;d.det=false;d.ai.cast=null;d.ai.cd=1.5;S.stun=0;
  S.insts=[];p.motion=null;p.dash=null;S.atks.length=0;S.wind=null;S.buf=null;
  S.fx=[];S.vfx=[];S.parts=[];S.rfx=null;S.ebaFx=null;S.it.stacks=0;S.it.t=0;
  warn('쿨다운·효과 초기화',COL.warn);log('쿨다운·효과 초기화','#8a96a6');}
@@ -610,11 +663,11 @@ addEventListener('keydown',e=>{
  if(!AC||AC.state==='suspended')audioInit();
  if(pressInput(e.code,e.repeat))e.preventDefault();
 });
-function rightClick(){const w=cw(),p=S.p;if(!(p.motion&&p.motion.inst.def.mobile))cmdMotion();
+function rightClick(){const w=cw(),p=S.p;if(S.stun>0)return;if(!(p.motion&&p.motion.inst.def.mobile))cmdMotion();
  if(Math.hypot(w.x-S.d.x,w.y-S.d.y)<=CFG.dr+0.5){p.target=true;p.move=null;S.fx.push({k:'click',x:S.d.x,y:S.d.y,c:COL.bad,age:0,life:0.35});}
  else{p.target=false;p.amove=null;cancelAtks('이동으로');p.move={x:clamp(w.x,0,AR.w),y:clamp(w.y,0,AR.h)};S.fx.push({k:'click',x:p.move.x,y:p.move.y,c:COL.heal,age:0,life:0.35});}}
 // A+좌클릭 공격 이동
-function attackClick(){const w=cw(),p=S.p,d=S.d,x=clamp(w.x,0,AR.w),y=clamp(w.y,0,AR.h);cmdMotion();
+function attackClick(){const w=cw(),p=S.p,d=S.d,x=clamp(w.x,0,AR.w),y=clamp(w.y,0,AR.h);if(S.stun>0)return;cmdMotion();
  S.fx.push({k:'click',x,y,c:COL.bad,age:0,life:0.35});
  if(Math.hypot(w.x-d.x,w.y-d.y)<=CFG.aPick||dist(p,d)<=range(p.form)+CFG.dr){p.target=true;p.move=null;p.amove=null;return;}
  p.target=false;p.move=null;p.amove={x,y};cancelAtks('이동으로');}
@@ -628,7 +681,7 @@ function buffer(fn){const p=S.p,left=p.dash?p.dash.dur-p.dash.t:p.motion.dur-p.m
 function cmdMotion(){const m=S.p.motion;if(!m)return;if(m.t>=m.dur)S.p.motion=null;else m.cmd=true;}
 function aim(){const w=cw(),p=S.p,dx=w.x-p.x,dy=w.y-p.y;return Math.hypot(dx,dy)<0.05?p.face:Math.atan2(dy,dx);}
 function castBasic(slot){
- const p=S.p;if(busy()){buffer(()=>castBasic(slot));return;}
+ const p=S.p;if(S.stun>0){warn('스턴 중');return;}if(busy()){buffer(()=>castBasic(slot));return;}
  const f=p.form,def=SK[slot][f];
  const shifted=S.shift>0,rem=effCd(slot,f,shifted);
  if(rem>0){warn(`${slot} 쿨다운 ${rem.toFixed(1)}초`);return;}
@@ -657,7 +710,7 @@ function clearLand(sx,sy,tx,ty){const d=S.d,mn=bodyR()+0.01;
  const s1=-b-r,s2=-b+r,k=(s1>=0&&Math.abs(s1-L)<=Math.abs(s2-L))?s1:s2;   // 원래 착지점에서 가까운 쪽 (같으면 허수아비 앞)
  return [clamp(sx+ux*k,CFG.pr,AR.w-CFG.pr),clamp(sy+uy*k,CFG.pr,AR.h-CFG.pr)];}
 function castD(){
- const p=S.p;if(p.dash){buffer(castD);return;}
+ const p=S.p;if(S.stun>0){warn('스턴 중');return;}if(p.dash){buffer(castD);return;}
  if(S.dCd>0)return;
  const cost=(S.dChain&&S.t-S.lastD<CFG.D.win)?CFG.D.vp*2:CFG.D.vp; // D만 연달아 쓸 때 두 번째부터 2배
  if(S.vp<cost){warn(`기력 부족 (${cost} 필요)`);return;}
@@ -677,7 +730,7 @@ function castD(){
 }
 function castR(){
  const p=S.p,d=S.d,huntReady=S.r.on>0&&!S.r.hunt;
- if(huntReady?p.dash:busy()){buffer(castR);return;}   // 끝없는 추적은 D처럼 스킬 시전 중에도 바로 나감 (연계)
+ if(S.stun>0){warn('스턴 중');return;}if(huntReady?p.dash:busy()){buffer(castR);return;}   // 끝없는 추적은 D처럼 스킬 시전 중에도 바로 나감 (연계)
  if(!huntReady&&p.motion)p.motion=null;
  if(S.r.on<=0){if(S.r.cd>0){warn(`R 쿨다운 ${S.r.cd.toFixed(1)}초`);return;}
   S.r.on=CFG.R.dur;S.r.hunt=false;S.dChain=false; // 쿨다운은 버프가 끝나야 돌기 시작. R 발동은 강화 평타를 주지 않음 (사용자 제보)
@@ -696,13 +749,13 @@ function castR(){
  if(p.motion){if(p.motion.inst.def.attached){p.motion.inst.done=true;log('칼날폭풍 중단 (연계로 끊김)','#8a96a6');}p.motion=null;}
  const used=Math.floor(S.vp);S.vp=0;S.r.hunt=true;S.eba=true;S.dChain=false;cancelAtks('R로');p.move=null;p.face=Math.atan2(ly-p.y,lx-p.x);
  p.form=OTHER[p.form];S.shift=CFG.shift;S.lastCast=null;burstP(p.x,p.y,8,{c:COL[p.form],v:3,life:0.3});   // 인게임 녹화: 누르는 순간 폼이 바뀌고 D와 같은 시프트 버프(2.5초)가 생김
- p.dash={kind:'hunt',sx:p.x,sy:p.y,tx:lx,ty:ly,t:-CFG.R.windup,dur:Math.max(0.05,len/CFG.R.speed),link};vfx('mark',{layer:'ground',x:lx,y:ly,r:CFG.R.rad,life:CFG.R.windup+p.dash.dur+0.08});sfx('hunt');   // t가 0이 될 때까지 기를 모은 뒤 도약
+ p.dash={kind:'hunt',sx:p.x,sy:p.y,tx:lx,ty:ly,ox:lx-d.x,oy:ly-d.y,t:-CFG.R.windup,dur:Math.max(0.05,len/CFG.R.speed),link};   // ox, oy: 대상 기준 착지점 (대상이 움직이면 따라감)vfx('mark',{layer:'ground',x:lx,y:ly,r:CFG.R.rad,life:CFG.R.windup+p.dash.dur+0.08});sfx('hunt');   // t가 0이 될 때까지 기를 모은 뒤 도약
  log(`R 끝없는 추적${link?' 연계':''} → ${FN[p.form]} · 시프트 (기력 ${used} 소모)`,link?COL.warn:COL.vp);
 }
 // 블링크 (전술 스킬, F): 커서 지점으로 순간이동, 3m보다 멀면 그 방향으로 3m
 // 가정: 시전·돌진 중에는 다른 스킬처럼 끝날 때 나가고, 강화 평타·D 2배 해제·간장과 막야와는 상관없음
 function castF(){
- const p=S.p;if(busy()){buffer(castF);return;}
+ const p=S.p;if(S.stun>0){warn('스턴 중');return;}if(busy()){buffer(castF);return;}
  if(S.b.cd>0){warn(`블링크 쿨다운 ${S.b.cd<1?S.b.cd.toFixed(1):Math.ceil(S.b.cd)}초`);return;}
  if(p.motion)p.motion=null;   // 동작 끝부분(연계 가능 구간)이면 끊고 바로 이동
  cancelAtks('블링크로');
@@ -831,7 +884,7 @@ function walkAround(ux,uy,L,st,goal){const p=S.p,d=S.d,mn=bodyR();
  p.face=Math.atan2(ny-p.y,nx-p.x);p.x=nx;p.y=ny;}
 // ---- 갱신 ----
 function update(dt){
- S.t+=dt;const p=S.p,d=S.d;
+ S.t+=dt;const p=S.p,d=S.d,px0=p.x,py0=p.y;S.stun=Math.max(0,S.stun-dt);
  for(const k of ['Q','W','E'])for(const g of ['dual','double']){S.cd[k][g]=Math.max(0,S.cd[k][g]-dt);S.lk[k][g]=Math.max(0,S.lk[k][g]-dt);}
  S.dCd=Math.max(0,S.dCd-dt);S.shift=Math.max(0,S.shift-dt);S.r.cd=Math.max(0,S.r.cd-dt);S.b.cd=Math.max(0,S.b.cd-dt);S.b.spd=Math.max(0,S.b.spd-dt);
  p.shield=Math.max(0,p.shield-dt);p.atkCd=Math.max(0,p.atkCd-dt);
@@ -840,15 +893,17 @@ function update(dt){
   else if(d.det&&dist(p,d)>=CFG.R.lose){d.det=false;pop(d.x,d.y,'탐지 해제',COL.bad,'txtSkill');log('탐지 해제 (30m 이상)','#8a96a6');}
   else if(!d.det&&dist(p,d)<=CFG.R.detect){d.det=true;pop(d.x,d.y,'탐지됨',COL.bad,'txtSkill');}}
  S.vpAcc+=dt;while(S.vpAcc>=CFG.vpTick){S.vpAcc-=CFG.vpTick;S.vp=Math.min(CFG.vpMax,S.vp+CFG.vpRegen+(S.r.on>0?CFG.vpRegenR:0));}
- if(p.dash){const q=p.dash;q.t+=dt;const k=Math.max(0,Math.min(1,q.t/q.dur));p.x=q.sx+(q.tx-q.sx)*k;p.y=q.sy+(q.ty-q.sy)*k;if(k>=1){p.dash=null;dashEnd(q);}}
+ if(p.dash){const q=p.dash;q.t+=dt;if(q.kind==='hunt'&&dmMove){q.tx=clamp(d.x+q.ox,CFG.pr,AR.w-CFG.pr);q.ty=clamp(d.y+q.oy,CFG.pr,AR.h-CFG.pr);}const k=Math.max(0,Math.min(1,q.t/q.dur));p.x=q.sx+(q.tx-q.sx)*k;p.y=q.sy+(q.ty-q.sy)*k;if(k>=1){p.dash=null;dashEnd(q);}}
  else if(p.motion){const m=p.motion;m.t+=dt;
   if(m.t>=m.link||(m.t>=m.dur&&m.cmd))p.motion=null;
   else if(m.t<m.dur&&m.inst.def.mobile)moveStep(dt,false);}   // 쌍날검 W: 시전 중 우클릭 이동 가능, 평타는 불가
- else moveStep(dt,true);
+ else if(S.stun<=0)moveStep(dt,true);   // 스턴 중에는 이동·평타 없음
  const dd=dist(p,d),mn=CFG.pr+CFG.dr;
  if(!p.dash&&!(S.b.spd>0)&&dd<mn-1e-3){   // 겹쳐 있으면 (블링크 2레벨 효과가 끝났을 때 등) 순간이동 대신 짧게 밀려남. 2레벨 효과 중에는 통과
  const push=Math.min(mn-dd,6*dt),a=dd>1e-4?Math.atan2(p.y-d.y,p.x-d.x):p.face+Math.PI;p.x+=Math.cos(a)*push;p.y+=Math.sin(a)*push;}
  p.x=clamp(p.x,CFG.pr,AR.w-CFG.pr);p.y=clamp(p.y,CFG.pr,AR.h-CFG.pr);
+ if(dt>0){p.svx=(p.svx||0)*0.8+(p.x-px0)/dt*0.2;p.svy=(p.svy||0)*0.8+(p.y-py0)/dt*0.2;}   // 허수아비 '어려움'이 예측 조준에 쓰는 블레어 속도
+ if(dmMove||dmAtk)dmStep(dt);
  for(const a of S.atks)a.t-=dt;
  while(S.atks.length&&S.atks[0].t<=0)fireAtk(S.atks.shift());
  for(const inst of S.insts){if(inst.done)continue;inst.t+=dt;const def=inst.def;
@@ -873,6 +928,47 @@ function update(dt){
  else{const m=14;let vx=0,vy=0;if(cx<=m)vx=-1;else if(cx>=W-m)vx=1;if(cy<=m)vy=-1;else if(cy>=H-m)vy=1;
   if(vx||vy){const L=Math.hypot(vx,vy);S.cam.x=clamp(S.cam.x+vx/L*edgeSpd*dt,0,AR.w);S.cam.y=clamp(S.cam.y+vy/L*edgeSpd*dt,0,AR.h);}}
 }
+// ---- 허수아비 움직임·공격 (허수아비 탭, 연습용) ----
+function newAI(){return {goal:null,wait:0,dir:1,cast:null,cd:1.5};}
+function dmHome(){const d=S.d;d.x=CFG.dm.home.x;d.y=CFG.dm.home.y;d.face=Math.PI;d.ai=newAI();}
+function dmStep(dt){
+ const d=S.d,p=S.p,A=d.ai,H=CFG.dm.home;
+ if(dmAtk&&dmAttack(dt))return;   // 공격 경고 중에는 멈춰 섬
+ if(!dmMove)return;
+ const spd=dmSpd*(d.slow>0?CFG.dm.slowMul:1);let gx,gy;
+ if(dmPat==='line'){if(Math.abs(d.x-(H.x+CFG.dm.line*A.dir))<0.15)A.dir*=-1;gx=H.x+CFG.dm.line*A.dir;gy=H.y;}   // 왕복: 집에서 좌우 4m
+ else if(dmPat==='circle'){const a=Math.atan2(d.y-H.y,d.x-H.x),R=CFG.dm.orbit;gx=H.x+Math.cos(a+0.6)*R;gy=H.y+Math.sin(a+0.6)*R;}   // 원: 반지름 4m를 따라 돎
+ else if(dmPat==='wander'){   // 무작위: 집 주변 6m 안의 아무 곳으로 걷다가 잠깐 멈춤
+  if(A.wait>0){A.wait-=dt;return;}
+  if(!A.goal){const a=Math.random()*Math.PI*2,r=1.5+Math.random()*(CFG.dm.wander-1.5);A.goal={x:clamp(H.x+Math.cos(a)*r,2,AR.w-2),y:clamp(H.y+Math.sin(a)*r,2,AR.h-2)};}
+  gx=A.goal.x;gy=A.goal.y;if(Math.hypot(gx-d.x,gy-d.y)<0.15){A.goal=null;A.wait=0.2+Math.random()*0.6;return;}}
+ else{const dx=d.x-p.x,dy=d.y-p.y,L=Math.hypot(dx,dy)||1;   // 도망: 블레어가 7m 안이면 반대로, 집에서 9m 넘게 멀어지거나 벽이 가까우면 안쪽으로 꺾음
+  if(L<CFG.dm.flee){let ux=dx/L,uy=dy/L;const hx=H.x-d.x,hy=H.y-d.y,hl=Math.hypot(hx,hy);
+   if(hl>CFG.dm.leash){ux+=hx/hl*1.2;uy+=hy/hl*1.2;}
+   if(d.x<3)ux+=1;if(d.x>AR.w-3)ux-=1;if(d.y<3)uy+=1;if(d.y>AR.h-3)uy-=1;gx=d.x+ux;gy=d.y+uy;}
+  else{if(Math.hypot(H.x-d.x,H.y-d.y)<0.3)return;gx=H.x;gy=H.y;}}
+ const vx=gx-d.x,vy=gy-d.y,L=Math.hypot(vx,vy);if(L<1e-4)return;
+ const st=Math.min(L,spd*dt);let nx=d.x+vx/L*st,ny=d.y+vy/L*st;
+ const pd=Math.hypot(nx-p.x,ny-p.y),mn=bodyR();   // 블레어와 겹치지 않게 가장자리를 따라 미끄러짐 (블링크 2레벨 효과 중에는 통과)
+ if(!(S.b.spd>0)&&!p.dash&&pd<mn){const a=pd>1e-4?Math.atan2(ny-p.y,nx-p.x):Math.atan2(vy,vx)+Math.PI/2;nx=p.x+Math.cos(a)*mn;ny=p.y+Math.sin(a)*mn;}
+ d.x=clamp(nx,CFG.dr,AR.w-CFG.dr);d.y=clamp(ny,CFG.dr,AR.h-CFG.dr);d.face=Math.atan2(vy,vx);}
+// 허수아비 공격: 빨간 직사각형 경고가 다 차면 판정. 맞으면 스턴. 경고 중에는 멈춰 섬 (true를 돌려줌)
+function dmAttack(dt){
+ const d=S.d,p=S.p,A=d.ai,D=CFG.dm.diff[dmDiff],Rc=CFG.dm.rect;
+ if(A.cast){const c=A.cast;c.t+=dt;if(c.t<c.dur)return true;
+  A.cast=null;A.cd=D.cd;S.st.dAtk++;S.fx.push({k:'dmhit',h:{shape:'rect',len:Rc.len,wid:Rc.wid},x:c.x,y:c.y,dir:c.dir,age:0,life:0.3});sfx('dmHit');
+  if(rectHitsPlayer(c))stunPlayer(D.stun);else{S.st.dodged++;log('허수아비 공격 피함','#7ee787');}
+  return false;}
+ A.cd-=dt;
+ if(A.cd<=0&&dist(p,d)<=CFG.dm.range){let tx=p.x,ty=p.y;if(D.lead){tx+=(p.svx||0)*D.tele*D.lead;ty+=(p.svy||0)*D.tele*D.lead;}   // 어려움: 움직이는 방향을 예측해서 노림
+  A.cast={t:0,dur:D.tele,x:d.x,y:d.y,dir:Math.atan2(ty-d.y,tx-d.x)};d.face=A.cast.dir;sfx('dmWarn');return true;}
+ return false;}
+function rectHitsPlayer(c){const p=S.p,co=Math.cos(c.dir),si=Math.sin(c.dir),dx=p.x-c.x,dy=p.y-c.y,u=dx*co+dy*si,v=-dx*si+dy*co,Rc=CFG.dm.rect;
+ return Math.hypot(u-clamp(u,0,Rc.len),v-clamp(v,-Rc.wid/2,Rc.wid/2))<=CFG.pr;}   // 블레어 몸(원)이 직사각형에 닿으면 맞음
+function stunPlayer(t){const p=S.p;S.stun=Math.max(S.stun,t);S.st.stunned++;
+ if(p.motion){if(p.motion.inst.def.attached)p.motion.inst.done=true;p.motion=null;}   // 시전 중이던 동작과 칼날폭풍 채널도 끊김
+ cancelAtks('스턴으로');S.buf=null;p.move=null;p.amove=null;p.target=false;aMode=false;
+ log(`스턴 ${t.toFixed(2)}초 (허수아비 공격에 맞음)`,COL.bad);pop(p.x,p.y,'스턴',COL.bad,'txtSkill');warn(`스턴 ${t.toFixed(2)}초`);sfx('stun');}
 // ---- 이펙트: 스킬 미리보기 영상의 모양, 색, 나오는 순서를 참고해 직접 그림 ----
 const CY='#5fe3ff',WH='#ffffff',SPK='#ff7a59',GOLD='#ffd166',INK='#05090f';
 function vfx(k,o){S.vfx.push(Object.assign({k,age:0,layer:'air',dir:0},o));}
@@ -1111,12 +1207,18 @@ function draw(){
    else{shapePath(f.h,f.x,f.y,f.dir);ctx.fillStyle=rgba(f.c,.32*k);ctx.fill();ctx.strokeStyle=rgba(f.c,.95*k);ctx.lineWidth=2;ctx.stroke();}}
   else if(f.k==='slash'){if(!FX){ctx.strokeStyle=rgba(f.c,.9*k*(f.al??1));ctx.lineWidth=f.w||3;ctx.beginPath();ctx.arc(sx(f.x),sy(f.y),f.r*sc*0.9,f.dir-0.8,f.dir+0.8);ctx.stroke();}}
   else if(f.k==='ring'){if(!FX)ring(sx(f.x),sy(f.y),f.r*sc*(1-k*0.7),rgba(f.c,k),3);}
-  else if(f.k==='click')ring(sx(f.x),sy(f.y),(0.15+0.35*k)*sc,rgba(f.c,k),2);}
+  else if(f.k==='click')ring(sx(f.x),sy(f.y),(0.15+0.35*k)*sc,rgba(f.c,k),2);
+  else if(f.k==='dmhit'){shapePath(f.h,f.x,f.y,f.dir);ctx.fillStyle=rgba(COL.bad,0.5*k);ctx.fill();}}
+ {const C=d.ai.cast;if(C){const k=C.t/C.dur,Rc=CFG.dm.rect;   // 허수아비 공격 경고: 테두리 + 안쪽이 허수아비 쪽부터 차오름
+  shapePath({shape:'rect',len:Rc.len,wid:Rc.wid},C.x,C.y,C.dir);ctx.fillStyle=rgba(COL.bad,0.10);ctx.fill();ctx.strokeStyle=rgba(COL.bad,0.8);ctx.lineWidth=2;ctx.stroke();
+  shapePath({shape:'rect',len:Rc.len*k,wid:Rc.wid},C.x,C.y,C.dir);ctx.fillStyle=rgba(COL.bad,0.32);ctx.fill();}}
  // 허수아비
  const kb=E?Math.sin(Math.min(1,E.age/0.2)*Math.PI)*sc*0.2:0,DX=sx(d.x)+(E?Math.cos(E.a)*kb:0),DY=sy(d.y)+(E?Math.sin(E.a)*kb:0),DR=CFG.dr*sc;   // 강평에 맞으면 허수아비가 살짝 밀렸다 돌아옴
  ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(DX+3,DY+6,DR,DR*.75,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=d.flash>0&&FXO.flash?(d.fc&&S.t-d.fcT<0.2?d.fc:'#ffffff'):'#c9a46a';ctx.beginPath();ctx.arc(DX,DY,DR,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle='#6b5232';ctx.lineWidth=3;seg(DX-DR*.7,DY,DX+DR*.7,DY);seg(DX,DY-DR*.7,DX,DY+DR*.7);
+ if(dmMove||dmAtk){const fa=d.face,tx=DX+Math.cos(fa)*(DR+9),ty=DY+Math.sin(fa)*(DR+9);   // 허수아비가 움직이거나 공격하면 바라보는 방향 표시
+  ctx.save();ctx.translate(tx,ty);ctx.rotate(fa);ctx.fillStyle=d.ai.cast?COL.bad:'#c9a46a';ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-5,-6);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();}
  if(d.det)ring(DX,DY,DR+5,COL.bad,2);
  const tags=[];if(d.def>0)tags.push(['방어력 감소 '+d.def.toFixed(1),COL.warn]);if(d.slow>0)tags.push(['둔화',COL.vp]);if(d.det)tags.push(['탐지됨',COL.bad]);
  if(FX&&d.slow>0)ring(DX,DY,DR+3,rgba('#9fd8ff',0.85),2.5);
@@ -1158,6 +1260,9 @@ function draw(){
  if(aura){ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<2;i++){const a=S.t*4+i*Math.PI,ox=PX+Math.cos(a)*PR*1.55,oy=PY+Math.sin(a)*PR*1.55;glow(ox,oy,7,GOLD,0.9);ctx.fillStyle='#fff6d8';ctx.beginPath();ctx.arc(ox,oy,2,0,Math.PI*2);ctx.fill();}ctx.restore();}
  if(S.shift>0){ctx.strokeStyle=COL.warn;ctx.lineWidth=3;ctx.beginPath();ctx.arc(PX,PY,PR+6,-Math.PI/2,-Math.PI/2+Math.PI*2*S.shift/CFG.shift);ctx.stroke();}
  if(p.shield>0&&!FX)ring(PX,PY,PR+11,rgba(COL.vp,.85),2);
+ if(S.stun>0){ctx.fillStyle='rgba(40,46,58,.45)';ctx.beginPath();ctx.arc(PX,PY,PR,0,Math.PI*2);ctx.fill();   // 스턴: 몸이 어두워지고 별 세 개가 돎
+  for(let i=0;i<3;i++){const a=S.t*6+i*Math.PI*2/3,sx2=PX+Math.cos(a)*PR*1.15,sy2=PY-PR*0.2+Math.sin(a)*PR*0.45;ctx.fillStyle=COL.warn;ctx.beginPath();for(let j=0;j<10;j++){const r=j%2?2.2:5.5,b=j*Math.PI/5-Math.PI/2;ctx.lineTo(sx2+Math.cos(b)*r,sy2+Math.sin(b)*r);}ctx.closePath();ctx.fill();}
+  txtO(`스턴 ${S.stun.toFixed(1)}`,PX,PY+PR+16,13,COL.bad);}
  if(S.wind&&FXO.wind){const g=S.wind,k=Math.min(1,(S.t-g.t0)/g.wu);   // 평타 선딜: 블레어 주위 얇은 고리가 차면 타격
   ctx.strokeStyle=rgba(g.enh?GOLD:'#ffffff',0.8);ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(PX,PY,PR+6,-Math.PI/2,-Math.PI/2+Math.PI*2*k);ctx.stroke();}
  if(p.shield>0&&FX){const al=Math.min(1,p.shield/0.3),rr=PR+12+Math.sin(S.t*8)*1.5,g=ctx.createRadialGradient(PX-rr*0.3,PY-rr*0.35,rr*0.1,PX,PY,rr);
@@ -1186,6 +1291,7 @@ function draw(){
  if(E&&E.age<0.12){const q=1-E.age/0.12,gg=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*0.32,VW/2,VH/2,Math.hypot(VW,VH)/2);gg.addColorStop(0,rgba(GOLD,0));gg.addColorStop(1,rgba(GOLD,0.24*q));ctx.fillStyle=gg;ctx.fillRect(-12,-12,VW+24,VH+24);}   // 강평: 화면 가장자리 금빛
  ctx.restore();
  txt(`허수아비까지 ${dist(p,d).toFixed(1)}m · 평타 사거리 ${range(p.form).toFixed(1)}m · 공격 속도 ${asStat(p.form,S.r.on>0).toFixed(2)} (평타 ${(1/apsNow(p.form,S.r.on>0)).toFixed(2)}초마다) · 이동 속도 ${moveNow().toFixed(2)}m/s`,12,16,12,'#8a9bb0');
+ if(dmAtk)txt(`허수아비 공격 ${S.st.dAtk}번 · 피함 ${S.st.dodged} · 스턴 ${S.st.stunned}`,12,itemOn?56:36,12,'#ff9b9b','left',700);
  if(itemOn)txt(S.it.stacks?`간장과 막야 현란함 ${S.it.stacks}/${CFG.item.max} · 이동 속도 +${Math.round(S.it.stacks*CFG.item.per*100)}% · ${S.it.t.toFixed(1)}초`:'간장과 막야 켜짐 · 현란함 0중첩',12,36,12,COL.warn,'left',700);
  txt('격자 1칸 = 1m · 맵 40m × 40m',VW-12,16,12,'#5f6f84','right');
  txt(camLock?`카메라 고정 (${keyName(keys.cam)}${ro(keyName(keys.cam))} 해제)`:spaceHeld?`카메라 임시 고정 (${keyName(keys.hold)})`:`카메라 자유 · ${keyName(keys.cam)} 고정 · ${keyName(keys.hold)} 누르는 동안 고정`,VW-12,36,12,camLock||spaceHeld?COL.warn:'#7f8ea3','right');
