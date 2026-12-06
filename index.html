@@ -46,7 +46,6 @@ input[type=range]{flex:1;accent-color:var(--dual);height:36px}
 kbd{min-width:3.4em;text-align:center;padding:7px 10px;border-radius:8px;background:#0c1118;border:1px solid #2f4560;font:700 14px/1 "Noto Sans KR",system-ui,sans-serif;color:var(--warn)}
 button.ghost{background:transparent;color:var(--ink);border:1px solid #2f4560;min-height:40px;padding:0 16px}
 button.ghost.wait{border-color:var(--warn);color:var(--warn)}
-#bindmsg{min-height:1.5em}
 .opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin:4px 0 4px}
 .seg{display:inline-flex;border:1px solid #2f4560;border-radius:10px;overflow:hidden}
 .seg button{background:transparent;color:#a9b4c2;border-radius:0;min-height:40px;padding:0 12px;font-size:13px}
@@ -60,26 +59,36 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
 .fb{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #2f4560;color:#e8edf3;text-decoration:none;font-weight:700;font-size:14px}
 .fb:hover{border-color:var(--dual);color:var(--dual)}
 .credit{font-size:12px;color:#6f7d90}
+.mhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.tabs{display:inline-flex;border:1px solid #2f4560;border-radius:10px;overflow:hidden}
+.tabs .tab{background:transparent;color:#a9b4c2;border-radius:0;min-height:40px;padding:0 18px;font-size:14px}
+.tabs .tab.on{background:var(--dual);color:#04131a}
+.tabhide{display:none!important}
+.kw{font-size:12px;color:var(--warn);margin:-2px 0 10px;line-height:1.45}
+.kmsg{min-height:3.2em;padding:10px 12px;border:1px solid #2f4560;border-radius:10px;background:#0c1118;color:#cfe0ee;font-size:13px;line-height:1.5}
+.kmsg.warn{border-color:var(--warn);color:var(--warn)}
+.klist{margin:10px 0 0;padding-left:18px;color:#a9b4c2;font-size:13px;line-height:1.55}.klist li{margin-bottom:6px}.klist b{color:#cfe0ee}
 </style>
 <div id="menu">
  <div class="card">
-  <h1>블레어 스킬 연습장 <span class="ver" id="verTag"></span></h1>
+  <div class="mhead"><h1>블레어 스킬 연습장 <span class="ver" id="verTag"></span></h1>
+   <div class="tabs"><button type="button" class="tab on" data-tab="main">게임 설정</button><button type="button" class="tab" data-tab="keys">키 설정</button></div></div>
   <p>허수아비를 상대로 폼 전환, 시프트, 연계 캔슬을 연습해요.</p>
-  <div class="cols">
+  <div class="cols" id="tabMain">
   <div>
   <div class="sec">조작</div>
   <div class="keys">
    <b>우클릭</b><span>이동 · 허수아비를 찍으면 평타</span>
-   <b>A + 좌클릭</b><span>공격 이동 · 찍은 곳 4m 안 허수아비 공격</span>
+   <b><span id="kn-a">A</span> + 좌클릭</b><span>공격 이동 · 찍은 곳 4m 안 허수아비 공격</span>
    <b>Q W E</b><span>현재 폼 스킬, 커서 방향 (쌍날검 W 중 이동 가능)</span>
-   <b>D</b><span>폼 전환 돌진 · 스킬 후 1초 안이면 연계 · D만 연달아 쓰면 기력 2배</span>
+   <b id="kn-d">D</b><span>폼 전환 돌진 · 스킬 후 1초 안이면 연계 · D만 연달아 쓰면 기력 2배</span>
    <b>R</b><span>XMS-5 활성화 · 다시 누르면 끝없는 추적 (폼 전환 + 시프트)</span>
-   <b>F</b><span>블링크 · 커서 쪽 최대 3m 순간이동</span>
+   <b id="kn-f">F</b><span>블링크 · 커서 쪽 최대 3m 순간이동</span>
    <b id="tgName">T</b><span id="tgDesc">대상 공격</span>
-   <b>S</b><span>정지</span>
-   <b>Y</b><span>카메라 고정 켜기/끄기</span>
-   <b>Space</b><span>누르는 동안 카메라 고정</span>
-   <b>Backspace</b><span>초기화 (쿨다운·기력·위치)</span>
+   <b id="kn-s">S</b><span>정지</span>
+   <b id="kn-cam">Y</b><span>카메라 고정 켜기/끄기</span>
+   <b id="kn-hold">Space</b><span>누르는 동안 카메라 고정</span>
+   <b id="kn-rs">Backspace</b><span>초기화 (쿨다운·기력·위치)</span>
    <b>Esc</b><span>이 메뉴</span>
   </div>
   <div class="sec">소리</div>
@@ -88,16 +97,9 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
   <div class="hint">녹음 없이 브라우저에서 직접 합성한 소리예요</div>
   </div>
   <div>
-  <div class="sec">연습 단축키</div>
-  <div class="bind"><span>쿨다운·효과 초기화</span><kbd id="k-cd">1</kbd><button type="button" class="ghost" data-act="cd">변경</button></div>
-  <div class="bind"><span>기력 가득 채우기</span><kbd id="k-vp">2</kbd><button type="button" class="ghost" data-act="vp">변경</button></div>
-  <div class="bind"><span>D 기력 2배 소모 해제</span><kbd id="k-dx">3</kbd><button type="button" class="ghost" data-act="dx">변경</button></div>
-  <div class="bind"><span>간장과 막야 켜기/끄기</span><kbd id="k-it">4</kbd><button type="button" class="ghost" data-act="it">변경</button></div>
-  <div id="bindmsg" class="hint">Q W E R, A, Space, Y와 마우스 버튼은 지정할 수 없어요. 게임에서 쓰는 D, F, S, Esc, Backspace도 막혀 있어요.</div>
   <div class="sec">대상 공격 키</div>
   <div class="opt"><span>대상 공격 키 사용</span><div class="seg" data-k="tg"><button type="button" data-v="on">켜기</button><button type="button" data-v="off">끄기</button></div></div>
-  <div class="bind" id="tgRow"><span>허수아비 평타 공격</span><kbd id="k-tg">T</kbd><button type="button" class="ghost" data-act="tg">변경</button></div>
-  <div id="tgmsg" class="hint">켜면 이 키를 눌렀을 때 커서 위치와 상관없이 허수아비를 바로 평타로 공격해요. A로 정해도 A+좌클릭 공격 이동은 그대로 쓸 수 있어요.</div>
+  <div class="hint" id="tgHint"></div>
   <div class="sec">화면</div>
   <label for="sens">마우스 감도</label>
   <div class="row"><input id="sens" type="range" min="0.2" max="3" step="0.05" value="1"><span id="sv">1.00</span></div>
@@ -127,15 +129,50 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
   </div>
   <div class="sec">전술 스킬</div>
   <div class="item">
-   <div class="opt"><span><b>블링크</b> · F</span><div class="seg" data-k="blink"><button type="button" data-v="1">1레벨</button><button type="button" data-v="2">2레벨</button></div></div>
+   <div class="opt"><span><b>블링크</b> · <span id="kn-f2">F</span></span><div class="seg" data-k="blink"><button type="button" data-v="1">1레벨</button><button type="button" data-v="2">2레벨</button></div></div>
    <div class="hint" id="blinkHint"></div>
+  </div>
+  </div>
+  </div>
+  <div class="cols tabhide" id="tabKeys">
+  <div>
+  <div class="sec">게임 조작</div>
+  <div class="bind"><span>시프트 러시</span><kbd id="k-d">D</kbd><button type="button" class="ghost" data-act="d">변경</button></div><div class="kw tabhide" id="w-d"></div>
+  <div class="bind"><span>블링크</span><kbd id="k-f">F</kbd><button type="button" class="ghost" data-act="f">변경</button></div><div class="kw tabhide" id="w-f"></div>
+  <div class="bind"><span>공격 이동 (누른 뒤 좌클릭)</span><kbd id="k-a">A</kbd><button type="button" class="ghost" data-act="a">변경</button></div><div class="kw tabhide" id="w-a"></div>
+  <div class="bind"><span>정지</span><kbd id="k-s">S</kbd><button type="button" class="ghost" data-act="s">변경</button></div><div class="kw tabhide" id="w-s"></div>
+  <div class="bind"><span id="tgLbl">대상 공격</span><kbd id="k-tg">T</kbd><button type="button" class="ghost" data-act="tg">변경</button></div><div class="kw tabhide" id="w-tg"></div>
+  <div class="bind"><span>카메라 고정 켜기/끄기</span><kbd id="k-cam">Y</kbd><button type="button" class="ghost" data-act="cam">변경</button></div><div class="kw tabhide" id="w-cam"></div>
+  <div class="bind"><span>누르는 동안 카메라 고정</span><kbd id="k-hold">Space</kbd><button type="button" class="ghost" data-act="hold">변경</button></div><div class="kw tabhide" id="w-hold"></div>
+  <div class="bind"><span>초기화 (쿨다운·기력·위치)</span><kbd id="k-rs">Backspace</kbd><button type="button" class="ghost" data-act="rs">변경</button></div><div class="kw tabhide" id="w-rs"></div>
+  <div class="hint">고정: Q W E R (스킬) · Esc (메뉴) · 좌클릭 · 우클릭</div>
+  </div>
+  <div>
+  <div class="sec">연습 단축키</div>
+  <div class="bind"><span>쿨다운·효과 초기화</span><kbd id="k-cd">1</kbd><button type="button" class="ghost" data-act="cd">변경</button></div><div class="kw tabhide" id="w-cd"></div>
+  <div class="bind"><span>기력 가득 채우기</span><kbd id="k-vp">2</kbd><button type="button" class="ghost" data-act="vp">변경</button></div><div class="kw tabhide" id="w-vp"></div>
+  <div class="bind"><span>D 기력 2배 소모 해제</span><kbd id="k-dx">3</kbd><button type="button" class="ghost" data-act="dx">변경</button></div><div class="kw tabhide" id="w-dx"></div>
+  <div class="bind"><span>간장과 막야 켜기/끄기</span><kbd id="k-it">4</kbd><button type="button" class="ghost" data-act="it">변경</button></div><div class="kw tabhide" id="w-it"></div>
+  <div class="sec">되돌리기</div>
+  <button type="button" class="ghost" id="kreset">모든 키를 기본값으로</button>
+  </div>
+  <div>
+  <div class="sec">안내</div>
+  <div id="bindmsg" class="kmsg"></div>
+  <ul class="klist">
+   <li>키보드의 위치를 기준으로 읽어서 한글 입력 상태에서도 그대로 작동해요.</li>
+   <li><b>지정할 수 있는 것</b>: 글자·숫자·기호 키, 방향키, 넘패드, Space, Shift, Tab, Enter, F2~F4·F6~F10, 마우스 휠 클릭과 옆 버튼</li>
+   <li><b>지정할 수 없는 것</b>: Ctrl, Alt, 윈도우 키, Caps Lock, 한/영·한자, F1·F5·F11·F12, Fn·미디어 키. 브라우저나 운영체제가 먼저 가져가는 키예요.</li>
+   <li><b>주의</b>: 마우스 옆 버튼, 휠 클릭, F키, Tab은 브라우저나 마우스 프로그램에 따라 작동하지 않을 수 있어요. 지정하면 그 칸 아래에 주의 사항이 떠요.</li>
+   <li>공격 이동과 대상 공격은 같은 키로 정할 수 있어요. 누르면 허수아비를 바로 공격하고, 이어서 좌클릭하면 공격 이동이 돼요.</li>
+   <li>설정은 이 브라우저에만 저장돼요.</li>
+  </ul>
+  </div>
   </div>
   <div class="actions">
    <button id="go" type="button">시작</button>
    <a class="fb" href="https://forms.gle/wKLfc8Mj9VgYWHZA9" target="_blank" rel="noopener noreferrer">개선사항 보내기 (구글 폼) ↗</a>
    <span class="credit">비공식 팬 제작 연습 도구 · 스킬 아이콘 © Nimble Neuron</span>
-  </div>
-  </div>
   </div>
  </div>
 </div>
@@ -149,7 +186,7 @@ const OTHER={dual:'double',double:'dual'};
 
 // 수치: 나무위키 기준. "가정"은 위키에 없어 임시로 넣은 값
 // 패치 번호: 공개 링크에 새로 올릴 때마다 1씩 올림
-const PATCH={no:23,date:'2026-12-06'};
+const PATCH={no:24,date:'2026-12-06'};
 // 스킬 아이콘: 사용자가 준 인게임 아이콘 (원본 © Nimble Neuron). Q/W/E는 폼별, R1은 평소, R2는 R을 켠 뒤 끝없는 추적을 쓸 수 있을 때
 const ICON_SRC={Q_dual:'data:image/webp;base64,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',
  Q_double:'data:image/webp;base64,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',
@@ -247,7 +284,7 @@ function showOpts(){$('cdrv').textContent=String(cdrStat);$('cdr').value=cdrStat
  $('fxHint').textContent=fxMode==='fx'?'영상 연출을 참고한 이펙트예요. 아래에서 판정 범위 선을 켜고 끌 수 있어요':'판정 범위 도형만 깜빡이는 처음 버전이에요 (판정 범위 항상 표시)';
  $('hitRow').classList.toggle('off',fxMode==='clean');
  $('vol').value=Math.round(vol*100);$('volv').textContent=String(Math.round(vol*100));$('vol').closest('.row').classList.toggle('off',!sndOn);
- $('tgRow').classList.toggle('off',!tgOn);showKeys();
+ showKeys();
  $('blinkHint').textContent=blinkLv===1?'커서 쪽으로 최대 3m 순간이동 · 쿨다운 90초 · 쿨다운 감소 스탯 영향 없음 (가정)':'쿨다운 45초 · 쓰고 나서 2.5초 동안 이동 속도 +15%, 허수아비와 부딪히지 않음';
  for(const g of document.querySelectorAll('.seg')){const k=g.dataset.k,v=k==='hit'?(showHit?'on':'off'):k==='item'?(itemOn?'on':'off'):k==='blink'?String(blinkLv):k==='snd'?(sndOn?'on':'off'):k==='tg'?(tgOn?'on':'off'):fxMode;for(const b of g.children)b.classList.toggle('on',b.dataset.v===v);}}
 $('aps').addEventListener('input',()=>{apsBase=parseFloat($('aps').value);try{localStorage.setItem('blair_aps',String(apsBase))}catch(e){}showOpts();});
@@ -337,44 +374,76 @@ function closeMenu(lock){if(capture)endCapture('');menuOpen=false;$('menu').clas
 $('go').addEventListener('click',()=>{audioInit();closeMenu(true);});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{if(menuOpen||cx<W-PANEL)return;e.preventDefault();scrollLog(e.deltaY>0?3:-3);},{passive:false});   // 오른쪽 기록 위에서 휠: 아래로 굴리면 과거 기록
-cv.addEventListener('mousedown',e=>{audioInit();if(menuOpen)return;if(!locked)tryLock();if(e.button===2){aMode=false;rHeld=true;rightClick();}else if(e.button===0&&aMode){aMode=false;attackClick();}});
-addEventListener('mouseup',e=>{if(e.button===2)rHeld=false;});
-addEventListener('keyup',e=>{if(e.code==='Space')spaceHeld=false;});
+cv.addEventListener('mousedown',e=>{audioInit();if(menuOpen)return;if(!locked)tryLock();if(e.button===2){aMode=false;rHeld=true;rightClick();}else if(e.button===0&&aMode){aMode=false;attackClick();}
+ else{const c=mcode(e.button);if(c){e.preventDefault();pressInput(c,false);}}});   // 휠 클릭, 옆 버튼
+addEventListener('mouseup',e=>{if(e.button===2)rHeld=false;const c=mcode(e.button);if(c)releaseInput(c);if(e.button===3||e.button===4)e.preventDefault();});
+addEventListener('auxclick',e=>{if(e.button!==2&&!(e.target.closest&&e.target.closest('a')))e.preventDefault();});   // 휠 클릭 자동 스크롤, 옆 버튼 페이지 이동 막기
+addEventListener('keyup',e=>releaseInput(e.code));
 addEventListener('blur',()=>{spaceHeld=false;rHeld=false;});
-// ---- 연습 단축키 (쿨다운·효과 초기화, 기력 가득, D 2배 해제) ----
-const BAN={KeyQ:'Q',KeyW:'W',KeyE:'E',KeyR:'R',KeyA:'A',Space:'Space',KeyY:'Y'};
-const USED={KeyD:'D (시프트 러시)',KeyF:'F (블링크)',KeyS:'S (정지)',Escape:'Esc (메뉴)',Backspace:'Backspace (초기화)'};
-const NOKEY=new Set(['ShiftLeft','ShiftRight','ControlLeft','ControlRight','AltLeft','AltRight','MetaLeft','MetaRight','Tab','CapsLock','ContextMenu','F1','F5','F11','F12']);
-const ACT={cd:'쿨다운·효과 초기화',vp:'기력 가득 채우기',dx:'D 기력 2배 소모 해제',it:'간장과 막야 켜기/끄기'};
-const KNAME={...ACT,tg:'대상 공격'};   // 대상 공격 키는 연습 단축키와 따로 처리 (A도 지정 가능)
-const KEYS0={cd:'Digit1',vp:'Digit2',dx:'Digit3',it:'Digit4',tg:'KeyT'};
-const keyOk=(a,c)=>(!BAN[c]||(a==='tg'&&c==='KeyA'))&&!USED[c]&&!NOKEY.has(c);
+// ---- 키 설정: 기능마다 키 하나. Q W E R, Esc, 좌클릭, 우클릭은 고정 ----
+const FIXED={KeyQ:'Q (스킬)',KeyW:'W (스킬)',KeyE:'E (스킬)',KeyR:'R (스킬)',Escape:'Esc (메뉴)'};
+const MOUSE={Mouse3:'휠 클릭',Mouse4:'마우스4 (옆 뒤)',Mouse5:'마우스5 (옆 앞)'};
+const mcode=b=>b===1?'Mouse3':b===3?'Mouse4':b===4?'Mouse5':null;
+const SYM={Space:'Space',Backspace:'Backspace',Tab:'Tab',Enter:'Enter',ShiftLeft:'왼쪽 Shift',ShiftRight:'오른쪽 Shift',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',
+ Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',IntlBackslash:'\\',IntlRo:'\\',IntlYen:'¥',
+ Insert:'Insert',Delete:'Delete',Home:'Home',End:'End',PageUp:'Page Up',PageDown:'Page Down',NumpadEnter:'Num Enter',NumpadAdd:'Num +',NumpadSubtract:'Num -',NumpadMultiply:'Num *',NumpadDivide:'Num /',NumpadDecimal:'Num .'};
+const FKEY_OK=new Set(['F2','F3','F4','F6','F7','F8','F9','F10']);   // F1·F5·F11·F12는 브라우저 기능이라 제외
+const keyName=c=>MOUSE[c]||SYM[c]||(c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):c.startsWith('Numpad')?'Num '+c.slice(6):c);
+const SHORT={Mouse3:'M3',Mouse4:'M4',Mouse5:'M5',Space:'SP',Backspace:'BS',Enter:'Ent',ShiftLeft:'LSh',ShiftRight:'RSh',Insert:'Ins',Delete:'Del',Home:'Hm',PageUp:'PU',PageDown:'PD'};
+const keyShort=c=>SHORT[c]||(c.startsWith('Numpad')?'N'+keyName(c).slice(4):keyName(c));   // 스킬 칸처럼 좁은 곳용
+const keyOk=c=>typeof c==='string'&&!FIXED[c]&&(/^Key[A-Z]$/.test(c)||/^Digit\d$/.test(c)||/^Numpad/.test(c)||c in MOUSE||c in SYM||FKEY_OK.has(c));
+// 키 이름 읽는 소리에 맞춘 조사 (1은/1로, 3은/3으로, T는/T로, 휠 클릭은/휠 클릭으로)
+const jong=n=>{const c=n.charCodeAt(n.length-1);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28;return /[036MN]$|Tab$/.test(n)?1:/[178LR]$/.test(n)?8:0;};
+const eun=n=>jong(n)?'은':'는',ro=n=>{const j=jong(n);return j&&j!==8?'으로':'로';};
+const KNAME={d:'시프트 러시',f:'블링크',a:'공격 이동',s:'정지',tg:'대상 공격',cam:'카메라 고정 켜기/끄기',hold:'누르는 동안 카메라 고정',rs:'초기화',
+ cd:'쿨다운·효과 초기화',vp:'기력 가득 채우기',dx:'D 기력 2배 소모 해제',it:'간장과 막야 켜기/끄기'};
+const KEYS0={d:'KeyD',f:'KeyF',a:'KeyA',s:'KeyS',tg:'KeyT',cam:'KeyY',hold:'Space',rs:'Backspace',cd:'Digit1',vp:'Digit2',dx:'Digit3',it:'Digit4'};
+const share=(a,b)=>(a==='tg'&&b==='a')||(a==='a'&&b==='tg');   // 대상 공격과 공격 이동은 같은 키 가능
+function keysValid(){const ids=Object.keys(KNAME);return ids.every(a=>keyOk(keys[a])&&ids.every(b=>a===b||share(a,b)||keys[a]!==keys[b]));}
 let keys={...KEYS0},capture=null,tgOn=false;
 try{const k=JSON.parse(localStorage.getItem('blair_keys')||'null');
- if(k)for(const a of Object.keys(KNAME)){const c=k[a];if(typeof c==='string'&&keyOk(a,c)&&!Object.keys(KNAME).some(b=>b!==a&&keys[b]===c))keys[a]=c;}
- const vals=Object.values(keys);if(new Set(vals).size!==vals.length)keys={...KEYS0};
+ if(k)for(const a of Object.keys(KNAME))if(keyOk(k[a]))keys[a]=k[a];
+ if(!keysValid())keys={...KEYS0};
  tgOn=localStorage.getItem('blair_tg')==='1';}catch(e){}
-const eun=n=>/[013678LMNR]$/.test(n)?'은':'는';   // 키 이름 읽는 소리에 맞춘 조사 (1은, 2는, R은, T는)
-const keyName=c=>c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):c.startsWith('Numpad')?'Num '+c.slice(6):c;
-function showKeys(){for(const a of Object.keys(KNAME))$('k-'+a).textContent=keyName(keys[a]);
- $('tgName').textContent=keyName(keys.tg);$('tgDesc').textContent=tgOn?'대상 공격 · 커서와 상관없이 허수아비 평타':'대상 공격 (꺼짐, 가운데 칸에서 켜기)';}
+const saveKeys=()=>{try{localStorage.setItem('blair_keys',JSON.stringify(keys))}catch(e){}};
+// 지정하면 주의 문구가 뜨는 입력
+function keyWarn(c){
+ if(c==='Mouse4'||c==='Mouse5')return '마우스 옆 버튼은 원래 브라우저의 뒤로/앞으로 가기 버튼이에요. 게임 화면을 클릭해 마우스가 고정된 상태에서는 대부분 작동하지만, 브라우저나 마우스 프로그램에 따라 작동하지 않거나 페이지가 넘어갈 수 있어요. 마우스 프로그램에서 옆 버튼을 키보드 키로 지정해 쓰는 게 가장 안정적이에요.';
+ if(c==='Mouse3')return '휠 클릭은 마우스 프로그램이나 브라우저 설정(자동 스크롤 등)에 따라 작동하지 않을 수 있어요. 휠을 굴리다 잘못 눌릴 수도 있어요.';
+ if(/^F\d+$/.test(c))return 'F키는 브라우저 기능(찾기, 주소창 이동, 메뉴 막대 등)과 겹쳐서 브라우저에 따라 작동하지 않을 수 있어요.';
+ if(c==='Tab')return '메뉴 화면에서는 Tab이 버튼 사이 이동에 쓰여요. 게임 중에만 작동해요.';
+ return '';}
+function showKeys(){
+ for(const a of Object.keys(KNAME)){$('k-'+a).textContent=keyName(keys[a]);const w=keyWarn(keys[a]),el=$('w-'+a);el.textContent=w?'⚠ '+w:'';el.classList.toggle('tabhide',!w);}
+ for(const a of ['d','f','a','s','cam','hold','rs'])$('kn-'+a).textContent=keyName(keys[a]);
+ $('kn-f2').textContent=keyName(keys.f);
+ $('tgName').textContent=keyName(keys.tg);$('tgDesc').textContent=tgOn?'대상 공격 · 커서와 상관없이 허수아비 평타':'대상 공격 (꺼짐, 가운데 칸에서 켜기)';
+ $('tgLbl').textContent=tgOn?'대상 공격 (허수아비 평타)':'대상 공격 (꺼져 있음)';
+ $('tgHint').textContent=`켜면 대상 공격 키(${keyName(keys.tg)})를 누를 때 커서 위치와 상관없이 허수아비를 바로 평타로 공격해요. 키는 위쪽 '키 설정'에서 바꿀 수 있어요.`;}
 const bindBtns=[...document.querySelectorAll('[data-act]')];
-const BIND_HINT=$('bindmsg').textContent,TG_HINT=$('tgmsg').textContent;
-const msgEl=()=>$(capture==='tg'?'tgmsg':'bindmsg');   // 대상 공격 키 안내는 그 칸 아래에
-function endCapture(msg){const el=msgEl();capture=null;for(const x of bindBtns){x.classList.remove('wait');x.textContent='변경';}
- $('bindmsg').textContent=BIND_HINT;$('tgmsg').textContent=TG_HINT;if(msg)el.textContent=msg;}
-for(const b of bindBtns)b.addEventListener('click',()=>{if(capture)endCapture();capture=b.dataset.act;for(const x of bindBtns){x.classList.toggle('wait',x===b);x.textContent=x===b?'키 입력…':'변경';}
- msgEl().textContent=`${KNAME[capture]}에 쓸 키를 누르세요. Esc를 누르면 취소돼요.`;});
-function bindKey(c){const M=msgEl();
+const KMSG0='바꿀 기능의 변경 버튼을 누른 뒤 원하는 키나 마우스 버튼(휠 클릭, 옆 버튼)을 누르세요. Esc를 누르면 취소돼요.';
+function kmsg(t,w){const m=$('bindmsg');m.textContent=t;m.classList.toggle('warn',!!w);}
+function endCapture(msg,w){capture=null;for(const x of bindBtns){x.classList.remove('wait');x.textContent='변경';}kmsg(msg||KMSG0,w);}
+for(const b of bindBtns)b.addEventListener('click',()=>{if(capture)endCapture();capture=b.dataset.act;for(const x of bindBtns){x.classList.toggle('wait',x===b);x.textContent=x===b?'입력 대기…':'변경';}
+ kmsg(`'${KNAME[capture]}'에 쓸 키나 마우스 버튼을 누르세요. Esc를 누르면 취소돼요.`);});
+function bindKey(c){
  if(c==='Escape'){endCapture('취소했어요.');return;}
- if(BAN[c]&&!keyOk(capture,c)){M.textContent=`${BAN[c]}${eun(BAN[c])} 지정할 수 없는 키예요. 다른 키를 누르세요.`;return;}
- if(USED[c]){M.textContent=`${USED[c]}에 이미 쓰는 키예요. 다른 키를 누르세요.`;return;}
- if(NOKEY.has(c)){M.textContent='이 키는 지정할 수 없어요. 다른 키를 누르세요.';return;}
- const other=Object.keys(KNAME).find(a=>a!==capture&&keys[a]===c);
- if(other){M.textContent=`${keyName(c)}${eun(keyName(c))} ${KNAME[other]}에 이미 쓰고 있어요.`;return;}
- keys[capture]=c;try{localStorage.setItem('blair_keys',JSON.stringify(keys))}catch(e){}
- showKeys();endCapture(`${KNAME[capture]}: ${keyName(c)}로 지정했어요.`);
-}
+ if(FIXED[c]){kmsg(`${FIXED[c]} 키는 고정이라 지정할 수 없어요. 다른 키를 누르세요.`);return;}
+ if(!keyOk(c)){kmsg('Ctrl, Alt, 윈도우 키, Caps Lock, 한/영, F1·F5·F11·F12처럼 브라우저나 운영체제가 먼저 쓰는 키는 지정할 수 없어요. 다른 키를 누르세요.');return;}
+ const other=Object.keys(KNAME).find(a=>a!==capture&&!share(a,capture)&&keys[a]===c);
+ if(other){kmsg(`${keyName(c)} 키는 이미 '${KNAME[other]}'에 쓰고 있어요. 그 기능을 먼저 다른 키로 바꾸거나 다른 키를 누르세요.`);return;}
+ const act=capture,w=keyWarn(c);keys[act]=c;saveKeys();showKeys();
+ endCapture(`'${KNAME[act]}': ${keyName(c)}${ro(keyName(c))} 지정했어요.${w?' ⚠ '+w:''}`,!!w);}
+$('kreset').addEventListener('click',()=>{keys={...KEYS0};saveKeys();showKeys();endCapture('모든 키를 기본값으로 되돌렸어요.');});
+// 키 설정 중에는 휠 클릭·옆 버튼으로도 지정, 우클릭은 안내만
+addEventListener('mousedown',e=>{if(e.button===3||e.button===4)e.preventDefault();
+ if(!capture)return;const c=mcode(e.button);
+ if(c){e.preventDefault();e.stopPropagation();bindKey(c);}
+ else if(e.button===2){e.preventDefault();e.stopPropagation();kmsg('우클릭은 이동에 쓰여서 지정할 수 없어요. 다른 키를 누르세요.');}},true);
+addEventListener('contextmenu',e=>{if(capture)e.preventDefault();});
+// 탭 전환
+for(const t of document.querySelectorAll('.tab'))t.addEventListener('click',()=>{const k=t.dataset.tab;if(capture)endCapture();
+ for(const x of document.querySelectorAll('.tab'))x.classList.toggle('on',x===t);$('tabMain').classList.toggle('tabhide',k!=='main');$('tabKeys').classList.toggle('tabhide',k!=='keys');});
 // 대상 공격 키: 커서와 상관없이 허수아비를 평타 대상으로 (허수아비를 우클릭한 것과 같음)
 function targetAttack(){const p=S.p;if(!(p.motion&&p.motion.inst.def.mobile))cmdMotion();
  p.target=true;p.move=null;p.amove=null;S.fx.push({k:'click',x:S.d.x,y:S.d.y,c:COL.bad,age:0,life:0.35});}
@@ -388,26 +457,23 @@ function resetCd(){const p=S.p,d=S.d;
  warn('쿨다운·효과 초기화',COL.warn);log('쿨다운·효과 초기화','#8a96a6');}
 function fillVP(){S.vp=CFG.vpMax;warn('기력 가득',COL.vp);log('기력 가득 채움','#8a96a6');}
 function clearDx(){S.dChain=false;warn('D 기력 2배 소모 해제',COL.warn);log('D 기력 2배 소모 해제','#8a96a6');}
-const ACT_FN={cd:resetCd,vp:fillVP,dx:clearDx,it:()=>{setItem(!itemOn,true);showOpts();}};
-showKeys();showOpts();$('verTag').textContent=`패치 ${PATCH.no} · ${PATCH.date.replace(/-/g,'.')}`;
+// 기능 실행 (키보드·마우스 공통)
+const ACTION={d:()=>castD(),f:()=>castF(),a:()=>{aMode=true;},s:()=>{S.p.move=null;S.p.amove=null;S.p.target=false;aMode=false;cmdMotion();cancelAtks('정지로');},
+ tg:()=>{if(tgOn)targetAttack();},cam:()=>{camLock=!camLock;try{localStorage.setItem('blair_camlock',camLock?'1':'0')}catch(e){}warn(camLock?'카메라 고정 켜짐':'카메라 고정 꺼짐',COL.warn);},
+ hold:()=>{spaceHeld=true;},rs:()=>reset(),cd:resetCd,vp:fillVP,dx:clearDx,it:()=>{setItem(!itemOn,true);showOpts();}};
+function pressInput(code,rep){   // 처리한 입력이면 true
+ if(code==='KeyQ'||code==='KeyW'||code==='KeyE'){if(!rep)castBasic(code[3]);return true;}
+ if(code==='KeyR'){if(!rep)castR();return true;}
+ let hit=false;for(const a of Object.keys(KNAME))if(keys[a]===code){hit=true;if(!rep||a==='hold')ACTION[a]();}
+ return hit;}
+function releaseInput(code){if(keys.hold===code)spaceHeld=false;}
+showKeys();showOpts();kmsg(KMSG0);$('verTag').textContent=`패치 ${PATCH.no} · ${PATCH.date.replace(/-/g,'.')}`;
 addEventListener('keydown',e=>{
  if(capture){e.preventDefault();bindKey(e.code);return;}
  if(e.code==='Escape'){if(performance.now()-unlockAt<400)return;menuOpen?closeMenu(false):openMenu();return;}
  if(menuOpen)return;
  if(!AC||AC.state==='suspended')audioInit();
- const act=Object.keys(ACT).find(a=>keys[a]===e.code);
- if(act){e.preventDefault();if(!e.repeat)ACT_FN[act]();return;}
- if(tgOn&&e.code===keys.tg){e.preventDefault();if(!e.repeat)targetAttack();if(e.code!=='KeyA')return;}   // A로 정했으면 A+좌클릭 공격 이동도 그대로
- if(['KeyQ','KeyW','KeyE','KeyR','KeyD','KeyF','KeyS','KeyA','KeyY','Space','Backspace'].includes(e.code))e.preventDefault();
- if(e.code==='Space'){spaceHeld=true;return;}
- if(e.repeat)return;
- const k=e.code;
- if(k==='KeyQ'||k==='KeyW'||k==='KeyE')castBasic(k[3]);
- else if(k==='KeyD')castD();else if(k==='KeyR')castR();else if(k==='KeyF')castF();
- else if(k==='KeyA')aMode=true;
- else if(k==='KeyY'){camLock=!camLock;try{localStorage.setItem('blair_camlock',camLock?'1':'0')}catch(e){}warn(camLock?'카메라 고정 켜짐':'카메라 고정 꺼짐',COL.warn);}
- else if(k==='KeyS'){S.p.move=null;S.p.amove=null;S.p.target=false;aMode=false;cmdMotion();cancelAtks('정지로');}
- else if(k==='Backspace')reset();
+ if(pressInput(e.code,e.repeat))e.preventDefault();
 });
 function rightClick(){const w=cw(),p=S.p;if(!(p.motion&&p.motion.inst.def.mobile))cmdMotion();
  if(Math.hypot(w.x-S.d.x,w.y-S.d.y)<=CFG.dr+0.5){p.target=true;p.move=null;S.fx.push({k:'click',x:S.d.x,y:S.d.y,c:COL.bad,age:0,life:0.35});}
@@ -930,7 +996,7 @@ function draw(){
  txt(`허수아비까지 ${dist(p,d).toFixed(1)}m · 평타 사거리 ${range(p.form).toFixed(1)}m · 공격 속도 ${apsNow(p.form,S.r.on>0).toFixed(2)} · 이동 속도 ${moveNow().toFixed(2)}m/s`,12,16,12,'#8a9bb0');
  if(itemOn)txt(S.it.stacks?`간장과 막야 현란함 ${S.it.stacks}/${CFG.item.max} · 이동 속도 +${Math.round(S.it.stacks*CFG.item.per*100)}% · ${S.it.t.toFixed(1)}초`:'간장과 막야 켜짐 · 현란함 0중첩',12,36,12,COL.warn,'left',700);
  txt('격자 1칸 = 1m · 맵 40m × 40m',VW-12,16,12,'#5f6f84','right');
- txt(camLock?'카메라 고정 (Y로 해제)':spaceHeld?'카메라 임시 고정 (Space)':'카메라 자유 · Y 고정 · Space 누르는 동안 고정',VW-12,36,12,camLock||spaceHeld?COL.warn:'#7f8ea3','right');
+ txt(camLock?`카메라 고정 (${keyName(keys.cam)}${ro(keyName(keys.cam))} 해제)`:spaceHeld?`카메라 임시 고정 (${keyName(keys.hold)})`:`카메라 자유 · ${keyName(keys.cam)} 고정 · ${keyName(keys.hold)} 누르는 동안 고정`,VW-12,36,12,camLock||spaceHeld?COL.warn:'#7f8ea3','right');
  const DXs=sx(d.x),DYs=sy(d.y);
  if(DXs<0||DXs>VW||DYs<0||DYs>VH){const a=Math.atan2(DYs-VH/2,DXs-VW/2),ex=clamp(DXs,34,VW-34),ey=clamp(DYs,34,VH-34);
   ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.fillStyle='#c9a46a';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-9);ctx.lineTo(-8,9);ctx.closePath();ctx.fill();ctx.restore();
@@ -985,10 +1051,10 @@ function drawHUD(aw){
  box(bx+3*(bw+gap),by,{key:'R',icon:rOn&&!S.r.hunt?ICON.R2:ICON.R1,name:rOn?(S.r.hunt?'추적 사용함':'끝없는 추적'):'XMS-5 활성화',cost:rOn&&!S.r.hunt?'기력 전부':'',costOk:true,
   cd:rOn?0:S.r.cd,max:haste(CFG.R.cd),border:COL.vp,glow:rOn?COL.vp:null,center:rOn?S.r.on.toFixed(1):'',sub:rOn?(S.d.det?'대상 탐지됨':'8m 안으로'):''});
  const dbl=S.dChain&&S.t-S.lastD<CFG.D.win,dc=dbl?CFG.D.vp*2:CFG.D.vp;
- box(bx+4*(bw+gap),by,{key:'D',name:'시프트 러시',cost:String(dc),costOk:S.vp>=dc,cd:S.dCd,max:CFG.D.cd,border:COL[o],glow:p.motion?COL.warn:null,
+ box(bx+4*(bw+gap),by,{key:keyShort(keys.d),name:'시프트 러시',cost:String(dc),costOk:S.vp>=dc,cd:S.dCd,max:CFG.D.cd,border:COL[o],glow:p.motion?COL.warn:null,
   center:linkSrc()?'연계!':'',sub:dbl?`2배 ${(CFG.D.win-(S.t-S.lastD)).toFixed(1)}초`:(!p.motion&&linkSrc())?`연계 ${(CFG.D.grace-(S.t-S.lastCast.t)).toFixed(1)}초`:`→ ${FN[o]}`,subC:dbl?COL.bad:(!p.motion&&linkSrc())?COL.warn:rgba(COL[o],.9)});
  const bs=S.b.spd>0;   // 블링크
- box(bx+5*(bw+gap),by,{key:'F',name:'블링크',cost:`${blinkLv}레벨`,costOk:true,cd:S.b.cd,max:S.b.max||blinkCd(),border:'#cfe0ee',glow:bs?COL.heal:null,
+ box(bx+5*(bw+gap),by,{key:keyShort(keys.f),name:'블링크',cost:`${blinkLv}레벨`,costOk:true,cd:S.b.cd,max:S.b.max||blinkCd(),border:'#cfe0ee',glow:bs?COL.heal:null,
   sub:bs?`이속 +15% ${S.b.spd.toFixed(1)}초`:'3m 순간이동',subC:bs?COL.heal:'#7f8ea3'});
 }
 function drawPanel(){
@@ -1006,7 +1072,7 @@ function drawPanel(){
  txt(`마우스 감도 ${sens.toFixed(2)} · ${locked?'마우스 고정됨':'마우스 고정 안 됨'}`,x+18,H-48,12,'#7f8ea3');
  txt(`${keyName(keys.cd)} 쿨다운·효과 초기화 · ${keyName(keys.vp)} 기력 가득`,x+18,H-92,12,COL.warn,'left',400,PANEL-30);
  txt(`${keyName(keys.dx)} D 기력 2배 소모 해제${tgOn?` · ${keyName(keys.tg)} 대상 공격`:''}`,x+18,H-70,12,COL.warn,'left',400,PANEL-30);
- txt('A+좌클릭 공격 이동 · Esc 메뉴 · Backspace 초기화',x+18,H-26,12,'#7f8ea3','left',400,PANEL-30);
+ txt(`${keyName(keys.a)}+좌클릭 공격 이동 · Esc 메뉴 · ${keyName(keys.rs)} 초기화`,x+18,H-26,12,'#7f8ea3','left',400,PANEL-30);
 }
 let last=performance.now();
 let tScale=1;
