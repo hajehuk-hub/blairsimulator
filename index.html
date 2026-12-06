@@ -131,8 +131,8 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
   <label for="cdr">쿨다운 감소 스탯</label>
   <div class="row"><input id="cdr" type="range" min="0" max="100" step="5" value="0"><span id="cdrv">0</span></div>
   <div class="hint">쿨다운 = 기본 × 100 ÷ (100 + 수치) (가정). D는 영향 없음</div>
-  <label for="aps">기본 공격 속도</label>
-  <div class="row"><input id="aps" type="range" min="0.5" max="2.5" step="0.05" value="0.9"><span id="apsv">0.90</span></div>
+  <label for="aps">공격 속도 (스탯창 숫자 · 쌍날검 상태)</label>
+  <div class="row"><input id="aps" type="range" min="0.5" max="2.5" step="0.01" value="0.96"><span id="apsv">0.96</span></div>
   <div class="hint" id="apsHint"></div>
   <label for="mv">기본 이동 속도</label>
   <div class="row"><input id="mv" type="range" min="2.5" max="5" step="0.05" value="3.5"><span id="mvv">3.50</span></div>
@@ -239,6 +239,13 @@ const OTHER={dual:'double',double:'dual'};
 // 수치: 나무위키 기준. "가정"은 위키에 없어 임시로 넣은 값
 // 패치노트: 공개 링크에 새로 올릴 때마다 맨 위에 하나 추가 (no가 1씩 올라감). 맨 위 항목이 현재 패치
 const NOTES=[
+ {no:32,date:'2026-12-06',title:'쌍검 평타 선딜 측정값 적용',items:[
+  '쌍검 평타 선딜을 인게임 녹화로 다시 재서 맞췄어요 (평타 주기의 약 21%). 예: 쌍검 스탯 1.33이면 0.20초, R을 켜서 1.5면 0.18초. 쌍날검은 그대로예요.']},
+ {no:31,date:'2026-12-06',title:'공격 속도를 인게임 기준으로',items:[
+  '공격 속도 슬라이더를 인게임 스탯창 숫자 기준으로 바꿨어요 (쌍날검 상태, R 없이). 쌍검 패시브와 R의 공격 속도는 스탯창처럼 더해져요.',
+  '평타 주기를 인게임 녹화에 맞췄어요. 쌍검은 두 타라서 스탯창 숫자보다 약 1.26배 길고, 쌍날검은 거의 그대로예요.',
+  '쌍검 1타→2타 간격이 공격 속도에 따라 바뀌어요 (평타 주기의 약 14%). 예: 쌍검 스탯 1.33이면 0.133초, R을 켜서 1.5면 0.117초.',
+  '공격 속도 설정이 새 기준으로 바뀌어서 예전에 바꿔 둔 값은 기본값(0.96)으로 돌아가요.']},
  {no:30,date:'2026-12-06',title:'쌍날검 W 뒤 연계 수정',items:[
   '쌍날검 W(칼날폭풍)가 끝난 뒤 D를 쓰면 연계가 안 나가고 강화 평타도 안 차던 문제를 고쳤어요. 채널이 끝난 순간부터 1초 안이면 연계로 나가요. 끝없는 추적도 같아요.']},
  {no:29,date:'2026-12-06',title:'강화 평타 충전 조건 수정',items:[
@@ -302,8 +309,10 @@ const CFG={
  aPick:4,                        // A+좌클릭 때 클릭 지점 주변에서 허수아비를 찾는 반경 (가정)
  pr:0.45,dr:0.6,                 // 블레어, 허수아비 반지름 (가정)
  vpMax:200,vpTick:0.5,vpRegen:5,vpRegenR:2.5,
- aps:0.9,                        // 기본 공격 속도 기본값 (가정). 메뉴에서 바꿀 수 있음
- dualAS:0.15,dualRange:1.8,dblBonus:0.8,dualGap:0.17,baWind:0.236, // 쌍검 사거리 1.8m (가정), 쌍검 평타 두 타 간격 0.17초, 평타 선딜 = 공격 간격 × 0.236 (인게임 녹화: 쌍날검 공격 간격 1.06초에 모션 시작→타격 0.25초)
+ aps:0.96,                       // 공격 속도 기본값 = 인게임 스탯창 숫자 (쌍날검 상태, R 없이). 메뉴에서 바꿀 수 있음
+ asBase:0.567,                   // 블레어 기본 공격 속도 (추정): 스탯창에서 R을 켜면 +0.17(=30%), 쌍검이면 +0.085(=15%) (인게임 녹화)
+ cycleK:{dual:1.26,double:1.02}, // 평타 주기 = 계수 ÷ 스탯창 공격 속도 (인게임 녹화: 쌍검 1.04→1.2초, 1.33→0.951초, 1.5→0.844초 / 쌍날검 0.96→1.067초)
+ dualAS:0.15,dualRange:1.8,dblBonus:0.8,dualGap:0.139,baWind:{dual:0.214,double:0.236}, // 쌍검 사거리 1.8m (가정), 쌍검 1타→2타 = 평타 주기 × 0.139 (인게임 녹화 3구간: 0.167/1.2, 0.133/0.951, 0.117/0.844초), 평타 선딜 = 평타 주기 × 쌍검 0.214 / 쌍날검 0.236 (인게임 녹화: 멈춘 순간→첫 타격. 쌍검 0.200/0.951초, 0.184/0.844초 · 쌍날검 0.25/1.06초)
  shift:2.5,shiftVP:30,
  ebaCdr:{dual:0.10,double:0.20},ebaVP:{dual:15,double:30},
  D:{cd:0.2,vp:40,win:5,min:1,max:3,speed:11,rad:3,grace:1.0},   // grace: 스킬 시전 후 이 시간 안이면 이동했어도 D가 연계로 나감 (사용자 피드백)
@@ -372,25 +381,28 @@ let FXO=Object.assign({},FXO0);
 try{const o=JSON.parse(localStorage.getItem('blair_fxo')||'{}');for(const k in FXO0)if(typeof o[k]==='boolean')FXO[k]=o[k];}catch(e){}
 const saveFxo=()=>{try{localStorage.setItem('blair_fxo',JSON.stringify(FXO))}catch(e){}};
 let cdrStat=0,showHit=true,fxMode='fx',apsBase=CFG.aps,moveBase=CFG.move,itemOn=false,blinkLv=1;
-try{const v=parseFloat(localStorage.getItem('blair_cdr'));if(v>=0&&v<=100)cdrStat=v;showHit=localStorage.getItem('blair_hit')!=='0';if(localStorage.getItem('blair_fx')==='clean')fxMode='clean';const av=parseFloat(localStorage.getItem('blair_aps'));if(av>=0.5&&av<=2.5)apsBase=av;const mvs=parseFloat(localStorage.getItem('blair_move'));if(mvs>=2.5&&mvs<=5)moveBase=mvs;itemOn=localStorage.getItem('blair_item')==='1';if(localStorage.getItem('blair_blink')==='2')blinkLv=2;}catch(e){}
+try{const v=parseFloat(localStorage.getItem('blair_cdr'));if(v>=0&&v<=100)cdrStat=v;showHit=localStorage.getItem('blair_hit')!=='0';if(localStorage.getItem('blair_fx')==='clean')fxMode='clean';const av=parseFloat(localStorage.getItem('blair_as'));if(av>=0.5&&av<=2.5)apsBase=av;const mvs=parseFloat(localStorage.getItem('blair_move'));if(mvs>=2.5&&mvs<=5)moveBase=mvs;itemOn=localStorage.getItem('blair_item')==='1';if(localStorage.getItem('blair_blink')==='2')blinkLv=2;}catch(e){}
 const haste=c=>c*100/(100+cdrStat);
 // 시프트 상태로 쓰는 스킬은 반대 폼 때문에 걸린 공유 쿨다운을 무시함
 const effCd=(slot,f,shifted)=>shifted?S.cd[slot][f]:Math.max(S.cd[slot][f],S.lk[slot][f]);
 // 초당 공격 횟수: 기본 × (1 + 쌍검 패시브 15% + R 공격 속도 30%)
-const apsNow=(f,rOn)=>apsBase*(1+(f==='dual'?CFG.dualAS:0)+(rOn?CFG.R.as:0));
+// 스탯창에 보이는 공격 속도: 슬라이더(쌍날검, R 없이) + 쌍검 패시브 15%·R 30% (블레어 기본 공속 기준으로 더함)
+const asStat=(f,rOn)=>apsBase+CFG.asBase*((f==='dual'?CFG.dualAS:0)+(rOn?CFG.R.as:0));
+// 초당 평타 횟수 = 1 ÷ 평타 주기. 쌍검은 두 타라서 스탯 숫자보다 주기가 김
+const apsNow=(f,rOn)=>asStat(f,rOn)/CFG.cycleK[f];
 // 이동 속도: 기본 × (1 + 현란함 중첩 × 3% + 블링크 2레벨 15%)
 const moveNow=()=>moveBase*(1+(itemOn&&S?S.it.stacks*CFG.item.per:0)+(S&&S.b.spd>0?CFG.B.spd:0));
 const blinkCd=()=>CFG.B.cd[blinkLv-1];
 function showOpts(){$('cdrv').textContent=String(cdrStat);$('cdr').value=cdrStat;$('aps').value=apsBase;$('apsv').textContent=apsBase.toFixed(2);
  $('mv').value=moveBase;$('mvv').textContent=moveBase.toFixed(2);$('mvHint').textContent=`단위 m/초 · 간장과 막야 8중첩이면 ${(moveBase*(1+CFG.item.per*CFG.item.max)).toFixed(2)}m/초`;
- $('apsHint').textContent=`초당 공격 횟수: 쌍검 ${apsNow('dual',false).toFixed(2)} (패시브 +15%) · 쌍날검 ${apsNow('double',false).toFixed(2)} · R 중 +30%`;
+ $('apsHint').textContent=`스탯창: 쌍날검 ${asStat('double',false).toFixed(2)} · 쌍검 ${asStat('dual',false).toFixed(2)} · R 중 +${(CFG.asBase*CFG.R.as).toFixed(2)} → 평타 주기 쌍날검 ${(1/apsNow('double',false)).toFixed(2)}초 · 쌍검 ${(1/apsNow('dual',false)).toFixed(2)}초 (1타→2타 ${(CFG.dualGap/apsNow('dual',false)).toFixed(3)}초)`;
  $('fxHint').textContent=fxMode==='fx'?'영상 연출을 참고한 이펙트예요. 아래에서 판정 범위 선을 켜고 끌 수 있어요':'판정 범위 도형만 깜빡이는 처음 버전이에요 (판정 범위 항상 표시)';
  $('hitRow').classList.toggle('off',fxMode==='clean');
  $('vol').value=Math.round(vol*100);$('volv').textContent=String(Math.round(vol*100));$('vol').closest('.row').classList.toggle('off',!sndOn);
  showKeys();
  $('blinkHint').textContent=blinkLv===1?'커서 쪽으로 최대 3m 순간이동 · 쿨다운 90초 · 쿨다운 감소 스탯 영향 없음 (가정)':'쿨다운 45초 · 쓰고 나서 2.5초 동안 이동 속도 +15%, 허수아비와 부딪히지 않음';
  for(const g of document.querySelectorAll('.seg')){const k=g.dataset.k,v=k==='hit'?(showHit?'on':'off'):k==='item'?(itemOn?'on':'off'):k==='blink'?String(blinkLv):k==='snd'?(sndOn?'on':'off'):k==='tg'?(tgOn?'on':'off'):k==='fxo'?(FXO[g.dataset.o]?'on':'off'):fxMode;for(const b of g.children)b.classList.toggle('on',b.dataset.v===v);}}
-$('aps').addEventListener('input',()=>{apsBase=parseFloat($('aps').value);try{localStorage.setItem('blair_aps',String(apsBase))}catch(e){}showOpts();});
+$('aps').addEventListener('input',()=>{apsBase=parseFloat($('aps').value);try{localStorage.setItem('blair_as',String(apsBase))}catch(e){}showOpts();});
 $('vol').addEventListener('input',()=>{vol=parseFloat($('vol').value)/100;if(MG)MG.gain.value=vol;try{localStorage.setItem('blair_vol',String(vol))}catch(e){}$('volv').textContent=String(Math.round(vol*100));});
 $('vol').addEventListener('change',()=>{audioInit();setTimeout(()=>sfx('baDouble'),40);});   // 손을 떼면 미리 듣기
 $('mv').addEventListener('input',()=>{moveBase=parseFloat($('mv').value);try{localStorage.setItem('blair_move',String(moveBase))}catch(e){}showOpts();});
@@ -756,9 +768,9 @@ const range=f=>f==='dual'?CFG.dualRange:CFG.dualRange+CFG.dblBonus;
 function startAttack(){
  const p=S.p,f=p.form,aps=apsNow(f,S.r.on>0);
  p.atkCd=1/aps;const enh=S.eba;S.eba=false;
- const wu=CFG.baWind/aps;   // 선딜: 모션 시작부터 첫 타격까지. 공격 속도가 빠를수록 짧아짐
+ const wu=CFG.baWind[f]/aps;   // 선딜: 모션 시작부터 첫 타격까지. 공격 속도가 빠를수록 짧아짐
  const g={enh,form:f,n:f==='dual'?2:1,hit:0,t0:S.t,wu};   // 한 번의 평타 (쌍검은 두 타)
- for(let i=0;i<g.n;i++)S.atks.push({t:wu+i*CFG.dualGap,enh,form:f,i,g});
+ for(let i=0;i<g.n;i++)S.atks.push({t:wu+i*CFG.dualGap/aps,enh,form:f,i,g});   // 쌍검 1타→2타도 공격 속도에 비례해서 줄어듦
  S.wind=g;
 }
 // 평타 도중 다른 행동을 하면 아직 안 나간 타는 취소. 강화 평타면 몇 타 들어갔는지 기록에 남김
@@ -1173,7 +1185,7 @@ function draw(){
  if(FX&&FXO.rfx)drawRfx();
  if(E&&E.age<0.12){const q=1-E.age/0.12,gg=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*0.32,VW/2,VH/2,Math.hypot(VW,VH)/2);gg.addColorStop(0,rgba(GOLD,0));gg.addColorStop(1,rgba(GOLD,0.24*q));ctx.fillStyle=gg;ctx.fillRect(-12,-12,VW+24,VH+24);}   // 강평: 화면 가장자리 금빛
  ctx.restore();
- txt(`허수아비까지 ${dist(p,d).toFixed(1)}m · 평타 사거리 ${range(p.form).toFixed(1)}m · 공격 속도 ${apsNow(p.form,S.r.on>0).toFixed(2)} · 이동 속도 ${moveNow().toFixed(2)}m/s`,12,16,12,'#8a9bb0');
+ txt(`허수아비까지 ${dist(p,d).toFixed(1)}m · 평타 사거리 ${range(p.form).toFixed(1)}m · 공격 속도 ${asStat(p.form,S.r.on>0).toFixed(2)} (평타 ${(1/apsNow(p.form,S.r.on>0)).toFixed(2)}초마다) · 이동 속도 ${moveNow().toFixed(2)}m/s`,12,16,12,'#8a9bb0');
  if(itemOn)txt(S.it.stacks?`간장과 막야 현란함 ${S.it.stacks}/${CFG.item.max} · 이동 속도 +${Math.round(S.it.stacks*CFG.item.per*100)}% · ${S.it.t.toFixed(1)}초`:'간장과 막야 켜짐 · 현란함 0중첩',12,36,12,COL.warn,'left',700);
  txt('격자 1칸 = 1m · 맵 40m × 40m',VW-12,16,12,'#5f6f84','right');
  txt(camLock?`카메라 고정 (${keyName(keys.cam)}${ro(keyName(keys.cam))} 해제)`:spaceHeld?`카메라 임시 고정 (${keyName(keys.hold)})`:`카메라 자유 · ${keyName(keys.cam)} 고정 · ${keyName(keys.hold)} 누르는 동안 고정`,VW-12,36,12,camLock||spaceHeld?COL.warn:'#7f8ea3','right');
