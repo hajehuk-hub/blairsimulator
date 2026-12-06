@@ -33,10 +33,11 @@ canvas{display:block;width:100vw;height:100vh;cursor:none}
 @media(max-width:720px){.cols{grid-template-columns:minmax(0,1fr);gap:8px}}
 .item{border:1px solid #2f4560;border-radius:10px;padding:8px 12px 2px;margin-bottom:14px;background:#0f1620}
 .item b{color:var(--warn)}
-.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 22px;font-size:14px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0 0 14px;font-size:14px}
 .keys b{color:var(--warn);white-space:nowrap}
 label{display:block;font-weight:700;margin-bottom:2px}
 .row{display:flex;gap:12px;align-items:center}
+.vl{margin:0;flex:none;width:3em}
 input[type=range]{flex:1;accent-color:var(--dual);height:36px}
 #sv,#ev,#apsv,#cdrv,#mvv,#volv{width:4ch;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
 .hint{font-size:13px;color:#8a96a6;margin:2px 0 12px}
@@ -67,19 +68,23 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
   <div>
   <div class="sec">조작</div>
   <div class="keys">
-   <b>우클릭</b><span>이동, 허수아비를 우클릭하면 기본 공격</span>
-   <b>A + 좌클릭</b><span>공격 이동: 클릭 지점 4m 안에 허수아비가 있거나 이미 사거리 안이면 바로 공격, 아니면 그쪽으로 가다가 사거리에 들어오면 공격</span>
-   <b>Q W E</b><span>현재 폼의 스킬 (커서 방향으로 바로 시전). 쌍날검 W 중에는 우클릭으로 이동 가능</span>
-   <b>D</b><span>시프트 러시: 폼 전환 돌진, 스킬 시전 중이면 연계. D만 연달아 쓰면 두 번째부터 기력 2배 (다른 스킬을 쓰면 풀림)</span>
-   <b>R</b><span>XMS-5 활성화, 활성 중 다시 누르면 끝없는 추적 (누르는 순간 폼 전환 + 시프트)</span>
-   <b>F</b><span>블링크 (전술 스킬): 커서 쪽으로 최대 3m 순간이동</span>
+   <b>우클릭</b><span>이동 · 허수아비를 찍으면 평타</span>
+   <b>A + 좌클릭</b><span>공격 이동 · 찍은 곳 4m 안 허수아비 공격</span>
+   <b>Q W E</b><span>현재 폼 스킬, 커서 방향 (쌍날검 W 중 이동 가능)</span>
+   <b>D</b><span>폼 전환 돌진 · 스킬 후 1초 안이면 연계 · D만 연달아 쓰면 기력 2배</span>
+   <b>R</b><span>XMS-5 활성화 · 다시 누르면 끝없는 추적 (폼 전환 + 시프트)</span>
+   <b>F</b><span>블링크 · 커서 쪽 최대 3m 순간이동</span>
    <b id="tgName">T</b><span id="tgDesc">대상 공격</span>
    <b>S</b><span>정지</span>
    <b>Y</b><span>카메라 고정 켜기/끄기</span>
-   <b>Space</b><span>누르고 있는 동안만 카메라 고정</span>
-   <b>Backspace</b><span>초기화 (쿨다운, 기력, 위치)</span>
+   <b>Space</b><span>누르는 동안 카메라 고정</span>
+   <b>Backspace</b><span>초기화 (쿨다운·기력·위치)</span>
    <b>Esc</b><span>이 메뉴</span>
   </div>
+  <div class="sec">소리</div>
+  <div class="opt"><span>효과음</span><div class="seg" data-k="snd"><button type="button" data-v="on">켜기</button><button type="button" data-v="off">끄기</button></div></div>
+  <div class="row"><label for="vol" class="vl">음량</label><input id="vol" type="range" min="0" max="100" step="5" value="50"><span id="volv">50</span></div>
+  <div class="hint">녹음 없이 브라우저에서 직접 합성한 소리예요</div>
   </div>
   <div>
   <div class="sec">연습 단축키</div>
@@ -102,11 +107,6 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
   <div class="opt"><span>이펙트 스타일</span><div class="seg" data-k="fx"><button type="button" data-v="fx">이펙트</button><button type="button" data-v="clean">깔끔</button></div></div>
   <div class="hint" id="fxHint"></div>
   <div class="opt" id="hitRow"><span>판정 범위 선 표시</span><div class="seg" data-k="hit"><button type="button" data-v="on">켜기</button><button type="button" data-v="off">끄기</button></div></div>
-  <div class="sec">소리</div>
-  <div class="opt"><span>효과음</span><div class="seg" data-k="snd"><button type="button" data-v="on">켜기</button><button type="button" data-v="off">끄기</button></div></div>
-  <label for="vol">음량</label>
-  <div class="row"><input id="vol" type="range" min="0" max="100" step="5" value="50"><span id="volv">50</span></div>
-  <div class="hint">게임 소리를 녹음해 쓰지 않고 브라우저에서 직접 합성한 소리예요</div>
   </div>
   <div>
   <div class="sec">캐릭터</div>
@@ -147,7 +147,7 @@ const OTHER={dual:'double',double:'dual'};
 
 // 수치: 나무위키 기준. "가정"은 위키에 없어 임시로 넣은 값
 // 패치 번호: 공개 링크에 새로 올릴 때마다 1씩 올림
-const PATCH={no:21,date:'2026-12-06'};
+const PATCH={no:22,date:'2026-12-06'};
 const CFG={
  move:3.5,                       // 기본 이동 속도 m/s (영문 위키). 메뉴에서 바꿀 수 있음
  item:{per:0.03,max:8,dur:3,tick:1},  // 간장과 막야 현란함: 근거리 +3%/중첩, 최대 8중첩, 3초, 지속 피해는 1초에 1번
@@ -345,7 +345,7 @@ try{const k=JSON.parse(localStorage.getItem('blair_keys')||'null');
 const eun=n=>/[013678LMNR]$/.test(n)?'은':'는';   // 키 이름 읽는 소리에 맞춘 조사 (1은, 2는, R은, T는)
 const keyName=c=>c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):c.startsWith('Numpad')?'Num '+c.slice(6):c;
 function showKeys(){for(const a of Object.keys(KNAME))$('k-'+a).textContent=keyName(keys[a]);
- $('tgName').textContent=keyName(keys.tg);$('tgDesc').textContent=tgOn?'대상 공격: 커서 위치와 상관없이 허수아비를 바로 평타':'대상 공격 (꺼져 있음, 오른쪽 칸에서 켜기)';}
+ $('tgName').textContent=keyName(keys.tg);$('tgDesc').textContent=tgOn?'대상 공격 · 커서와 상관없이 허수아비 평타':'대상 공격 (꺼짐, 가운데 칸에서 켜기)';}
 const bindBtns=[...document.querySelectorAll('[data-act]')];
 const BIND_HINT=$('bindmsg').textContent,TG_HINT=$('tgmsg').textContent;
 const msgEl=()=>$(capture==='tg'?'tgmsg':'bindmsg');   // 대상 공격 키 안내는 그 칸 아래에
