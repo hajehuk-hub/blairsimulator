@@ -98,7 +98,7 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
    <b>우클릭</b><span>이동 · 허수아비를 찍으면 평타</span>
    <b><span id="kn-a">A</span> + 좌클릭</b><span>공격 이동 · 찍은 곳 4m 안 허수아비 공격</span>
    <b>Q W E</b><span>현재 폼 스킬, 커서 방향 (쌍날검 W 중 이동 가능)</span>
-   <b id="kn-d">D</b><span>폼 전환 돌진 · 스킬 후 1초 안이면 연계 · D만 연달아 쓰면 기력 2배</span>
+   <b id="kn-d">D</b><span>폼 전환 돌진 + 시프트 · 스킬 후 1초 안이면 연계 + 강화 평타 · D만 연달아 쓰면 기력 2배</span>
    <b>R</b><span>XMS-5 활성화 · 다시 누르면 끝없는 추적 (폼 전환 + 시프트 · 스킬 직후면 연계)</span>
    <b id="kn-f">F</b><span>블링크 · 커서 쪽 최대 3m 순간이동</span>
    <b id="tgName">T</b><span id="tgDesc">대상 공격</span>
@@ -239,6 +239,10 @@ const OTHER={dual:'double',double:'dual'};
 // 수치: 나무위키 기준. "가정"은 위키에 없어 임시로 넣은 값
 // 패치노트: 공개 링크에 새로 올릴 때마다 맨 위에 하나 추가 (no가 1씩 올라감). 맨 위 항목이 현재 패치
 const NOTES=[
+ {no:29,date:'2026-12-06',title:'강화 평타 충전 조건 수정',items:[
+  'D만 쓰면 강화 평타가 차던 문제를 고쳤어요. 이제 D만 쓰면 시프트만 붙어요.',
+  '강화 평타는 스킬을 쓰고 1초 안에 D를 써서 연계했을 때 차요 (시프트도 같이 붙어요). 스킬만 써서는 차지 않아요.',
+  '끝없는 추적은 지금처럼 쓰면 강화 평타가 차요.']},
  {no:28,date:'2026-12-06',title:'허수아비 근처 이동 개선',items:[
   'D·블링크가 허수아비 위에 떨어지면 옆으로 튕겨 나가던 문제를 고쳤어요. 이제 돌진한 방향 그대로 허수아비 앞이나 뒤에 내려요 (중심을 넘겨 찍으면 뒤, 아니면 앞).',
   '허수아비를 정면으로 가로질러 걸으면 멈춰 버리던 문제를 고쳤어요. 가장자리를 따라 원래 속도로 돌아가요.',
@@ -622,7 +626,7 @@ function castBasic(slot){
  const dir=aim();p.face=dir;if(!def.mobile)p.move=null;
  const inst={slot,form:f,def,x:p.x,y:p.y,dir,t:0,hi:0,tick:0,shifted,rOn:S.r.on>0,vpGiven:false,healAt:-9,done:false};
  S.insts.push(inst);S.lastCast={inst,t:S.t};castFx(inst);if(slot==='W'&&f==='dual')sfx('w1jump');p.motion={inst,t:0,dur:def.motion,link:Math.max(def.motion,def.anim||def.motion),cmd:false};
- cancelAtks(`${slot}로`);S.eba=true;
+ cancelAtks(`${slot}로`);   // 스킬만으로는 강화 평타가 차지 않음 (인게임: 스킬 직후 D를 써야 '기본 공격 강화', 사용자 제보 + 영상 버프 아이콘 확인)
  log(`${slot} ${def.name}${shifted?' · 시프트':''}`,shifted?COL.warn:COL[f]);
 }
 // D 연계 판정: 스킬 동작 중이거나, 동작이 끝났거나 이동으로 끊었어도 시전 후 1초 안이면 연계
@@ -653,7 +657,7 @@ function castD(){
  len=Math.hypot(tx-p.x,ty-p.y);
  p.form=OTHER[p.form];p.face=dir;p.move=null;
  p.dash={kind:'D',sx:p.x,sy:p.y,tx,ty,t:0,dur:Math.max(0.05,len/CFG.D.speed),link};sfx('d');burstP(p.x,p.y,8,{c:COL[p.form],v:3,life:0.3});
- cancelAtks('D로');S.eba=true;
+ cancelAtks('D로');if(link)S.eba=true;   // D만 쓰면 시프트만, 스킬 → D 연계면 시프트 + 강화 평타
  log(`D ${link?'연계':'돌진'} → ${FN[p.form]}${cost>CFG.D.vp?' (기력 2배)':''}`,link?COL.warn:COL[p.form]);
 }
 function castR(){
