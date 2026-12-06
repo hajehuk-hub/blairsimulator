@@ -239,6 +239,8 @@ const OTHER={dual:'double',double:'dual'};
 // 수치: 나무위키 기준. "가정"은 위키에 없어 임시로 넣은 값
 // 패치노트: 공개 링크에 새로 올릴 때마다 맨 위에 하나 추가 (no가 1씩 올라감). 맨 위 항목이 현재 패치
 const NOTES=[
+ {no:30,date:'2026-12-06',title:'쌍날검 W 뒤 연계 수정',items:[
+  '쌍날검 W(칼날폭풍)가 끝난 뒤 D를 쓰면 연계가 안 나가고 강화 평타도 안 차던 문제를 고쳤어요. 채널이 끝난 순간부터 1초 안이면 연계로 나가요. 끝없는 추적도 같아요.']},
  {no:29,date:'2026-12-06',title:'강화 평타 충전 조건 수정',items:[
   'D만 쓰면 강화 평타가 차던 문제를 고쳤어요. 이제 D만 쓰면 시프트만 붙어요.',
   '강화 평타는 스킬을 쓰고 1초 안에 D를 써서 연계했을 때 차요 (시프트도 같이 붙어요). 스킬만 써서는 차지 않아요.',
@@ -630,7 +632,8 @@ function castBasic(slot){
  log(`${slot} ${def.name}${shifted?' · 시프트':''}`,shifted?COL.warn:COL[f]);
 }
 // D 연계 판정: 스킬 동작 중이거나, 동작이 끝났거나 이동으로 끊었어도 시전 후 1초 안이면 연계
-function linkSrc(){const p=S.p;if(p.motion)return p.motion.inst;const c=S.lastCast;return c&&S.t-c.t<=CFG.D.grace?c.inst:null;}
+const castEnd=c=>c.t+(c.inst.def.channel?c.inst.def.channel.dur:0);   // 연계 유예 시작: 보통은 시전 순간, 쌍날검 W처럼 채널 스킬은 채널이 끝난 순간 (사용자 제보)
+function linkSrc(){const p=S.p;if(p.motion)return p.motion.inst;const c=S.lastCast;return c&&S.t-castEnd(c)<=CFG.D.grace?c.inst:null;}
 // 허수아비와 몸이 겹치는 거리
 const bodyR=()=>CFG.pr+CFG.dr;
 // 돌진·블링크 착지점이 허수아비와 겹치면 같은 직선 위에서 가장 가까운 바깥 지점으로 옮김 (옆으로 튕겨 나가지 않게)
@@ -1230,7 +1233,7 @@ function drawHUD(aw){
   cd:rOn?0:S.r.cd,max:haste(CFG.R.cd),border:COL.vp,glow:rLink?COL.warn:rOn?COL.vp:null,center:rOn?S.r.on.toFixed(1):'',sub:rLink?'연계 가능':rOn?(S.d.det?'대상 탐지됨':'8m 안으로'):'',subC:rLink?COL.warn:undefined});
  const dbl=S.dChain&&S.t-S.lastD<CFG.D.win,dc=dbl?CFG.D.vp*2:CFG.D.vp;
  box(bx+4*(bw+gap),by,{key:keyShort(keys.d),name:'시프트 러시',cost:String(dc),costOk:S.vp>=dc,cd:S.dCd,max:CFG.D.cd,border:COL[o],glow:p.motion?COL.warn:null,
-  center:linkSrc()?'연계!':'',sub:dbl?`2배 ${(CFG.D.win-(S.t-S.lastD)).toFixed(1)}초`:(!p.motion&&linkSrc())?`연계 ${(CFG.D.grace-(S.t-S.lastCast.t)).toFixed(1)}초`:`→ ${FN[o]}`,subC:dbl?COL.bad:(!p.motion&&linkSrc())?COL.warn:rgba(COL[o],.9)});
+  center:linkSrc()?'연계!':'',sub:dbl?`2배 ${(CFG.D.win-(S.t-S.lastD)).toFixed(1)}초`:(!p.motion&&linkSrc())?`연계 ${Math.min(CFG.D.grace,CFG.D.grace-(S.t-castEnd(S.lastCast))).toFixed(1)}초`:`→ ${FN[o]}`,subC:dbl?COL.bad:(!p.motion&&linkSrc())?COL.warn:rgba(COL[o],.9)});
  const bs=S.b.spd>0;   // 블링크
  box(bx+5*(bw+gap),by,{key:keyShort(keys.f),name:'블링크',cost:`${blinkLv}레벨`,costOk:true,cd:S.b.cd,max:S.b.max||blinkCd(),border:'#cfe0ee',glow:bs?COL.heal:null,
   sub:bs?`이속 +15% ${S.b.spd.toFixed(1)}초`:'3m 순간이동',subC:bs?COL.heal:'#7f8ea3'});
