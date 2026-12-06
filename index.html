@@ -239,6 +239,11 @@ const OTHER={dual:'double',double:'dual'};
 // 수치: 나무위키 기준. "가정"은 위키에 없어 임시로 넣은 값
 // 패치노트: 공개 링크에 새로 올릴 때마다 맨 위에 하나 추가 (no가 1씩 올라감). 맨 위 항목이 현재 패치
 const NOTES=[
+ {no:28,date:'2026-12-06',title:'허수아비 근처 이동 개선',items:[
+  'D·블링크가 허수아비 위에 떨어지면 옆으로 튕겨 나가던 문제를 고쳤어요. 이제 돌진한 방향 그대로 허수아비 앞이나 뒤에 내려요 (중심을 넘겨 찍으면 뒤, 아니면 앞).',
+  '허수아비를 정면으로 가로질러 걸으면 멈춰 버리던 문제를 고쳤어요. 가장자리를 따라 원래 속도로 돌아가요.',
+  '허수아비에 바짝 붙은 곳을 찍으면 주위를 빙 돌지 않고 그 앞에서 멈춰요.',
+  '블링크 2레벨 효과가 끝날 때 허수아비와 겹쳐 있으면 순간이동하듯 튀지 않고 짧게 밀려나요.']},
  {no:27,date:'2026-12-06',title:'패치노트와 업데이트 알림',items:[
   '업데이트 뒤 처음 들어오면 새로 바뀐 점을 한 번 알려줘요.',
   '메뉴에 <b>패치노트</b> 탭을 추가했어요. 지난 업데이트 내역을 모두 볼 수 있어요.']},
@@ -622,6 +627,16 @@ function castBasic(slot){
 }
 // D 연계 판정: 스킬 동작 중이거나, 동작이 끝났거나 이동으로 끊었어도 시전 후 1초 안이면 연계
 function linkSrc(){const p=S.p;if(p.motion)return p.motion.inst;const c=S.lastCast;return c&&S.t-c.t<=CFG.D.grace?c.inst:null;}
+// 허수아비와 몸이 겹치는 거리
+const bodyR=()=>CFG.pr+CFG.dr;
+// 돌진·블링크 착지점이 허수아비와 겹치면 같은 직선 위에서 가장 가까운 바깥 지점으로 옮김 (옆으로 튕겨 나가지 않게)
+function clearLand(sx,sy,tx,ty){const d=S.d,mn=bodyR()+0.01;
+ if(Math.hypot(tx-d.x,ty-d.y)>=mn)return [tx,ty];
+ let ux=tx-sx,uy=ty-sy;const L=Math.hypot(ux,uy);
+ if(L<1e-6){const a=S.p.face+Math.PI;return [d.x+Math.cos(a)*mn,d.y+Math.sin(a)*mn];}
+ ux/=L;uy/=L;const fx=sx-d.x,fy=sy-d.y,b=fx*ux+fy*uy,disc=Math.max(0,b*b-(fx*fx+fy*fy-mn*mn)),r=Math.sqrt(disc);
+ const s1=-b-r,s2=-b+r,k=(s1>=0&&Math.abs(s1-L)<=Math.abs(s2-L))?s1:s2;   // 원래 착지점에서 가까운 쪽 (같으면 허수아비 앞)
+ return [clamp(sx+ux*k,CFG.pr,AR.w-CFG.pr),clamp(sy+uy*k,CFG.pr,AR.h-CFG.pr)];}
 function castD(){
  const p=S.p;if(p.dash){buffer(castD);return;}
  if(S.dCd>0)return;
@@ -634,7 +649,7 @@ function castD(){
  S.lastCast=null;
  const w=cw(),dir=aim();
  let len=clamp(Math.hypot(w.x-p.x,w.y-p.y),CFG.D.min,CFG.D.max);
- const tx=clamp(p.x+Math.cos(dir)*len,CFG.pr,AR.w-CFG.pr),ty=clamp(p.y+Math.sin(dir)*len,CFG.pr,AR.h-CFG.pr);
+ const [tx,ty]=clearLand(p.x,p.y,clamp(p.x+Math.cos(dir)*len,CFG.pr,AR.w-CFG.pr),clamp(p.y+Math.sin(dir)*len,CFG.pr,AR.h-CFG.pr));   // 허수아비 위에 떨어지면 돌진 방향 앞뒤로 정리
  len=Math.hypot(tx-p.x,ty-p.y);
  p.form=OTHER[p.form];p.face=dir;p.move=null;
  p.dash={kind:'D',sx:p.x,sy:p.y,tx,ty,t:0,dur:Math.max(0.05,len/CFG.D.speed),link};sfx('d');burstP(p.x,p.y,8,{c:COL[p.form],v:3,life:0.3});
@@ -676,6 +691,7 @@ function castF(){
  const dir=L<0.05?p.face:Math.atan2(dy,dx),len=L<0.05?CFG.B.range:Math.min(L,CFG.B.range);
  const ox=p.x,oy=p.y;
  p.x=clamp(p.x+Math.cos(dir)*len,CFG.pr,AR.w-CFG.pr);p.y=clamp(p.y+Math.sin(dir)*len,CFG.pr,AR.h-CFG.pr);p.face=dir;
+ if(blinkLv===1)[p.x,p.y]=clearLand(ox,oy,p.x,p.y);   // 1레벨: 허수아비 위면 순간이동 방향 앞뒤로 정리 (2레벨은 잠시 통과)
  S.b.cd=blinkCd();S.b.max=S.b.cd;if(blinkLv===2)S.b.spd=CFG.B.spdDur;
  blinkFx(ox,oy,false);blinkFx(p.x,p.y,true);sfx('blink');
  log(`F 블링크 ${Math.hypot(p.x-ox,p.y-oy).toFixed(1)}m${blinkLv===2?' · 이동 속도 +15%':''}`,'#e8f6ff');
@@ -776,8 +792,24 @@ function moveStep(dt,canAtk){
  else if(p.amove)goal=p.amove;
  else if(p.move)goal=p.move;
  if(goal){const dx=goal.x-p.x,dy=goal.y-p.y,L=Math.hypot(dx,dy),st=moveNow()*dt;
-  if(L<=st){if(!p.target){p.x=goal.x;p.y=goal.y;p.move=null;p.amove=null;}}else{p.x+=dx/L*st;p.y+=dy/L*st;p.face=Math.atan2(dy,dx);}}
+  if(L<=st&&!(!p.target&&goalBlocked(goal))){if(!p.target){p.x=goal.x;p.y=goal.y;p.move=null;p.amove=null;}}
+  else if(L>1e-6)walkAround(dx/L,dy/L,L,st,goal);}
 }
+const goalBlocked=g=>!(S.b.spd>0)&&Math.hypot(g.x-S.d.x,g.y-S.d.y)<bodyR();
+// 한 걸음: 가는 길이 허수아비에 막히면 가장자리를 따라 원래 속도로 돌아감. 목표가 허수아비 안이면 앞에서 멈춤
+function walkAround(ux,uy,L,st,goal){const p=S.p,d=S.d,mn=bodyR();
+ if(S.b.spd>0){p.x+=ux*st;p.y+=uy*st;p.face=Math.atan2(uy,ux);return;}   // 블링크 2레벨 효과 중에는 통과
+ const rx=p.x-d.x,ry=p.y-d.y,rd=Math.hypot(rx,ry),t0=-(rx*ux+ry*uy),h2=rd*rd-t0*t0;
+ const hits=t0>0&&h2<mn*mn&&rd>=mn-1e-3;
+ const s1=hits?t0-Math.sqrt(mn*mn-h2):Infinity;
+ if(!hits||s1>=L&&!goalBlocked(goal)){p.x+=ux*st;p.y+=uy*st;p.face=Math.atan2(uy,ux);return;}
+ if(goalBlocked(goal)){const k=Math.max(0,Math.min(st,s1));p.x+=ux*k;p.y+=uy*k;p.face=Math.atan2(uy,ux);   // 허수아비 안쪽을 찍음: 가장자리에서 멈춤
+  if(k>=s1-1e-4&&!p.target){p.move=null;p.amove=null;}return;}
+ const a=rd<=mn+1e-3?Math.PI/2:Math.asin(Math.min(1,mn/rd)),ca=Math.atan2(-ry,-rx);   // 가장자리에 닿는 두 접선 중 목표 쪽
+ const a1=ca+a,a2=ca-a,c1=Math.cos(a1)*ux+Math.sin(a1)*uy,c2=Math.cos(a2)*ux+Math.sin(a2)*uy,ta=c1>=c2?a1:a2;
+ let nx=p.x+Math.cos(ta)*st,ny=p.y+Math.sin(ta)*st;const nd=Math.hypot(nx-d.x,ny-d.y);
+ if(nd<mn){nx=d.x+(nx-d.x)/nd*mn;ny=d.y+(ny-d.y)/nd*mn;}
+ p.face=Math.atan2(ny-p.y,nx-p.x);p.x=nx;p.y=ny;}
 // ---- 갱신 ----
 function update(dt){
  S.t+=dt;const p=S.p,d=S.d;
@@ -795,8 +827,8 @@ function update(dt){
   else if(m.t<m.dur&&m.inst.def.mobile)moveStep(dt,false);}   // 쌍날검 W: 시전 중 우클릭 이동 가능, 평타는 불가
  else moveStep(dt,true);
  const dd=dist(p,d),mn=CFG.pr+CFG.dr;
- if(!p.dash&&!(S.b.spd>0)&&dd<mn&&dd>1e-4){   // 블링크 2레벨 효과 중에는 허수아비와 부딪히지 않음
- p.x=d.x+(p.x-d.x)/dd*mn;p.y=d.y+(p.y-d.y)/dd*mn;}
+ if(!p.dash&&!(S.b.spd>0)&&dd<mn-1e-3){   // 겹쳐 있으면 (블링크 2레벨 효과가 끝났을 때 등) 순간이동 대신 짧게 밀려남. 2레벨 효과 중에는 통과
+ const push=Math.min(mn-dd,6*dt),a=dd>1e-4?Math.atan2(p.y-d.y,p.x-d.x):p.face+Math.PI;p.x+=Math.cos(a)*push;p.y+=Math.sin(a)*push;}
  p.x=clamp(p.x,CFG.pr,AR.w-CFG.pr);p.y=clamp(p.y,CFG.pr,AR.h-CFG.pr);
  for(const a of S.atks)a.t-=dt;
  while(S.atks.length&&S.atks[0].t<=0)fireAtk(S.atks.shift());
