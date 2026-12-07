@@ -251,8 +251,8 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
   <div class="tabhide" id="tabNotes"><div class="notes" id="noteList"></div></div>
   <div class="actions">
    <button id="go" type="button">시작</button>
-   <a class="fb" href="https://forms.gle/wKLfc8Mj9VgYWHZA9" target="_blank" rel="noopener noreferrer">개선사항 보내기 (구글 폼) ↗</a>
-   <span class="credit">비공식 팬 제작 연습 도구 · 스킬 아이콘 © Nimble Neuron</span>
+   <a class="fb" id="fbLink" href="https://forms.gle/wKLfc8Mj9VgYWHZA9" target="_blank" rel="noopener noreferrer">개선사항 보내기 (구글 폼) ↗</a>
+   <span class="credit">비공식 팬 제작 연습 도구 · 스킬 아이콘 © Nimble Neuron<span id="gcNote" class="tabhide"> · 방문 수만 집계해요 (GoatCounter, 쿠키 없음)</span></span>
   </div>
  </div>
 </div>
@@ -275,6 +275,9 @@ const OTHER={dual:'double',double:'dual'};
 // 수치: 나무위키 기준. "가정"은 위키에 없어 임시로 넣은 값
 // 패치노트: 공개 링크에 새로 올릴 때마다 맨 위에 하나 추가 (no가 1씩 올라감). 맨 위 항목이 현재 패치
 const NOTES=[
+ {no:35,date:'2026-12-07',title:'방문자 수 집계',items:[
+  '깃허브 페이지 버전에 방문자 수 집계(GoatCounter)를 붙였어요. 쿠키나 개인 정보 없이 방문 수만 세요.',
+  '시작, 선입력 방식, 허수아비 이동·공격, 개선사항 보내기를 누른 횟수도 함께 세서 어떤 기능을 많이 쓰는지 볼 거예요.']},
  {no:34,date:'2026-12-07',title:'선입력 설정 · 끝없는 추적 수정',items:[
   '끝없는 추적이 움직이는 허수아비를 따라가던 것을 고쳤어요. 이제 누른 순간 정해진 위치로 날아가요.',
   '<b>키 설정</b> 탭에 선입력 설정을 넣었어요. 방식(마지막 입력만 / 순서대로)과 시간(0~1초)을 바꿔 보고, 어느 쪽이 인게임과 비슷한지 의견 보내 주세요.',
@@ -539,10 +542,10 @@ for(const g of document.querySelectorAll('.seg'))for(const b of g.children)b.add
  if(g.dataset.k==='hit'){showHit=b.dataset.v==='on';try{localStorage.setItem('blair_hit',showHit?'1':'0')}catch(e){}}
  else if(g.dataset.k==='fx'){fxMode=b.dataset.v;try{localStorage.setItem('blair_fx',fxMode)}catch(e){}}
  else if(g.dataset.k==='fxo'){FXO[g.dataset.o]=b.dataset.v==='on';saveFxo();}
- else if(g.dataset.k==='dmv'){dmMove=b.dataset.v==='on';try{localStorage.setItem('blair_dmove',dmMove?'1':'0')}catch(e){}if(S&&!dmMove)dmHome();}   // 이동을 끄면 제자리로
- else if(g.dataset.k==='datk'){dmAtk=b.dataset.v==='on';try{localStorage.setItem('blair_datk',dmAtk?'1':'0')}catch(e){}if(S){S.d.ai.cast=null;S.d.ai.cd=1.5;}}
+ else if(g.dataset.k==='dmv'){dmMove=b.dataset.v==='on';if(dmMove)gcEvent('dummy-move-on','허수아비 이동 켬');try{localStorage.setItem('blair_dmove',dmMove?'1':'0')}catch(e){}if(S&&!dmMove)dmHome();}   // 이동을 끄면 제자리로
+ else if(g.dataset.k==='datk'){dmAtk=b.dataset.v==='on';if(dmAtk)gcEvent('dummy-attack-on','허수아비 공격 켬');try{localStorage.setItem('blair_datk',dmAtk?'1':'0')}catch(e){}if(S){S.d.ai.cast=null;S.d.ai.cd=1.5;}}
  else if(g.dataset.k==='dpat'){dmPat=b.dataset.v;try{localStorage.setItem('blair_dpat',dmPat)}catch(e){}if(S){S.d.ai.goal=null;S.d.ai.wait=0;}}
- else if(g.dataset.k==='bufm'){bufMode=b.dataset.v;try{localStorage.setItem('blair_bufmode',bufMode)}catch(e){}if(S)S.bufq=[];}
+ else if(g.dataset.k==='bufm'){bufMode=b.dataset.v;gcEvent('bufmode-'+bufMode,'선입력 방식: '+(bufMode==='last'?'마지막 입력만':'순서대로'));try{localStorage.setItem('blair_bufmode',bufMode)}catch(e){}if(S)S.bufq=[];}
  else if(g.dataset.k==='ddiff'){dmDiff=b.dataset.v;try{localStorage.setItem('blair_ddiff',dmDiff)}catch(e){}}
  else if(g.dataset.k==='item')setItem(b.dataset.v==='on',false);
  else if(g.dataset.k==='tg'){tgOn=b.dataset.v==='on';try{localStorage.setItem('blair_tg',tgOn?'1':'0')}catch(e){}if(!tgOn&&capture==='tg')endCapture();}
@@ -558,7 +561,14 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
 document.addEventListener('pointerlockerror',failLock);
 function openMenu(){menuOpen=true;rHeld=false;aMode=false;spaceHeld=false;$('menu').classList.remove('hide');$('go').textContent='계속';}
 function closeMenu(lock){if(capture)endCapture('');menuOpen=false;$('menu').classList.add('hide');if(lock)tryLock();}
-$('go').addEventListener('click',()=>{audioInit();closeMenu(true);});
+$('go').addEventListener('click',()=>{audioInit();if($('go').textContent==='시작')gcEvent('start','게임 시작');closeMenu(true);});
+// 방문자 수 집계 (GoatCounter, 쿠키 없음): 깃허브 페이지 같은 공개 주소에서만. Claude 아티팩트, 내 컴퓨터 파일, 자동 테스트 화면은 제외
+const GC_URL='https://hajehuk.goatcounter.com/count';
+if(location.protocol.indexOf('http')===0&&!/claude|anthropic|localhost|127\.0\.0\.1/.test(location.hostname)&&location.hash!=='#test'){
+ const gs=document.createElement('script');gs.async=true;gs.src='https://gc.zgo.at/count.js';gs.setAttribute('data-goatcounter',GC_URL);document.head.appendChild(gs);$('gcNote').classList.remove('tabhide');}
+// 버튼·설정 이벤트 집계: 대시보드에 이벤트로 따로 나옴
+function gcEvent(path,title){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path,title:title||path,event:true});}catch(e){}}
+$('fbLink').addEventListener('click',()=>gcEvent('feedback-form','개선사항 보내기 클릭'));
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{if(menuOpen||cx<W-PANEL)return;e.preventDefault();scrollLog(e.deltaY>0?3:-3);},{passive:false});   // 오른쪽 기록 위에서 휠: 아래로 굴리면 과거 기록
 cv.addEventListener('mousedown',e=>{audioInit();if(menuOpen)return;if(!locked)tryLock();if(e.button===2){aMode=false;rHeld=true;rightClick();}else if(e.button===0&&aMode){aMode=false;attackClick();}
