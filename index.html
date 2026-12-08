@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>블레어 스킬 연습장</title>
+<title>블레어 시뮬레이터</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -21,13 +21,15 @@ canvas{display:block;width:100vw;height:100vh;cursor:none}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="블레어 스킬 연습장 화면"></canvas>
+<canvas id="c" aria-label="블레어 시뮬레이터 화면"></canvas>
 <style>
 #menu{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,9,14,.74)}
 #menu.hide{display:none}
 .card{width:min(1240px,96vw);max-height:94vh;overflow:auto;background:#101821;border:1px solid #243246;border-radius:16px;padding:24px 26px 22px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
 .card h1{margin:0 0 4px;font-size:32px;line-height:1.1;text-wrap:balance}
 .card p{margin:0 0 16px;color:#9aa7b6;font-size:14px}
+.card p.sub{margin:0 0 4px}
+.card p.disc{margin:0 0 14px;font-size:12.5px;color:#7f8ea3;line-height:1.55}   /* 인게임과 다를 수 있다는 안내 */
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
 .cols>div{background:#0c131b;border:1px solid #1d2a3a;border-radius:12px;padding:14px 16px 6px}   /* 칸마다 카드 */
 @media(max-width:1100px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -95,9 +97,10 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
 </style>
 <div id="menu">
  <div class="card">
-  <div class="mhead"><h1>블레어 스킬 연습장 <span class="ver" id="verTag" role="button" tabindex="0" title="패치노트 보기"></span></h1>
+  <div class="mhead"><h1>블레어 시뮬레이터 <span class="ver" id="verTag" role="button" tabindex="0" title="패치노트 보기"></span></h1>
    <div class="tabs"><button type="button" class="tab on" data-tab="main">게임 설정</button><button type="button" class="tab" data-tab="dummy">허수아비</button><button type="button" class="tab" data-tab="keys">키 설정</button><button type="button" class="tab" data-tab="fx">이펙트</button><button type="button" class="tab" data-tab="notes">패치노트</button></div></div>
-  <p>허수아비를 상대로 폼 전환, 시프트, 연계 캔슬을 연습해요.</p>
+  <p class="sub">허수아비를 상대로 폼 전환, 시프트, 연계 캔슬을 연습해요.</p>
+  <p class="disc">인게임 영상 분석과 공개된 정보로 만든 비공식 팬 제작 시뮬레이터예요. 판정 시간, 선입력, 일부 수치는 추정값이라 실제 게임과 완전히 같지 않을 수 있어요. 다른 점을 발견하면 개선사항 보내기로 알려 주세요.</p>
   <div class="cols" id="tabMain">
   <div>
   <div class="sec">조작</div>
@@ -255,7 +258,7 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
   <div class="actions">
    <button id="go" type="button">시작</button>
    <a class="fb" id="fbLink" href="https://forms.gle/wKLfc8Mj9VgYWHZA9" target="_blank" rel="noopener noreferrer">개선사항 보내기 (구글 폼) ↗</a>
-   <span class="credit">비공식 팬 제작 연습 도구 · 스킬 아이콘 © Nimble Neuron<span id="gcNote" class="tabhide"> · 방문 수만 집계해요 (GoatCounter, 쿠키 없음)</span></span>
+   <span class="credit">비공식 팬 제작 시뮬레이터 · 인게임과 다를 수 있음 · 스킬 아이콘 © Nimble Neuron<span id="gcNote" class="tabhide"> · 방문 수만 집계해요 (GoatCounter, 쿠키 없음)</span></span>
   </div>
  </div>
 </div>
@@ -278,6 +281,9 @@ const OTHER={dual:'double',double:'dual'};
 // 수치: 나무위키 기준. "가정"은 위키에 없어 임시로 넣은 값
 // 패치노트: 공개 링크에 새로 올릴 때마다 맨 위에 하나 추가 (no가 1씩 올라감). 맨 위 항목이 현재 패치
 const NOTES=[
+ {no:38,date:'2026-12-08',title:'이름 변경: 블레어 시뮬레이터',items:[
+  '이름을 <b>블레어 시뮬레이터</b>로 바꿨어요. 링크는 그대로예요.',
+  '인게임 영상 분석과 공개된 정보로 만든 비공식 시뮬레이터라서, 판정 시간·선입력·일부 수치는 실제 게임과 완전히 같지 않을 수 있어요. 다른 점을 발견하면 개선사항 보내기로 알려 주세요.']},
  {no:37,date:'2026-12-08',title:'새 캐릭터 모양 (칼날 실루엣)',items:[
   '블레어 모양을 새 디자인 <b>칼날 실루엣</b>으로 바꿨어요. 작은 몸통 밖으로 쌍검·쌍날검이 크게 뻗어 나와서 바라보는 방향과 폼이 잘 보여요.',
   '강화 평타가 차 있으면 주황 빛과 금색 칼날, 시프트는 몸을 감싸는 흰 게이지로 보여요.',
