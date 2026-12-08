@@ -275,6 +275,8 @@ const OTHER={dual:'double',double:'dual'};
 // 수치: 나무위키 기준. "가정"은 위키에 없어 임시로 넣은 값
 // 패치노트: 공개 링크에 새로 올릴 때마다 맨 위에 하나 추가 (no가 1씩 올라감). 맨 위 항목이 현재 패치
 const NOTES=[
+ {no:36,date:'2026-12-08',title:'개선사항 보내기 집계 수정',items:[
+  '개선사항 보내기를 휠 클릭으로 새 탭에 열 때 집계되지 않던 문제를 고쳤어요.']},
  {no:35,date:'2026-12-07',title:'방문자 수 집계',items:[
   '깃허브 페이지 버전에 방문자 수 집계(GoatCounter)를 붙였어요. 쿠키나 개인 정보 없이 방문 수만 세요.',
   '시작, 선입력 방식, 허수아비 이동·공격, 개선사항 보내기를 누른 횟수도 함께 세서 어떤 기능을 많이 쓰는지 볼 거예요.']},
@@ -568,7 +570,9 @@ if(location.protocol.indexOf('http')===0&&!/claude|anthropic|localhost|127\.0\.0
  const gs=document.createElement('script');gs.async=true;gs.src='https://gc.zgo.at/count.js';gs.setAttribute('data-goatcounter',GC_URL);document.head.appendChild(gs);$('gcNote').classList.remove('tabhide');}
 // 버튼·설정 이벤트 집계: 대시보드에 이벤트로 따로 나옴
 function gcEvent(path,title){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path,title:title||path,event:true});}catch(e){}}
-$('fbLink').addEventListener('click',()=>gcEvent('feedback-form','개선사항 보내기 클릭'));
+const fbCount=()=>gcEvent('feedback-form','개선사항 보내기 클릭');
+$('fbLink').addEventListener('click',fbCount);   // 왼쪽 클릭, Ctrl+클릭
+$('fbLink').addEventListener('auxclick',e=>{if(e.button===1)fbCount();});   // 휠 클릭으로 새 탭 열기 (click 신호가 오지 않음)
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{if(menuOpen||cx<W-PANEL)return;e.preventDefault();scrollLog(e.deltaY>0?3:-3);},{passive:false});   // 오른쪽 기록 위에서 휠: 아래로 굴리면 과거 기록
 cv.addEventListener('mousedown',e=>{audioInit();if(menuOpen)return;if(!locked)tryLock();if(e.button===2){aMode=false;rHeld=true;rightClick();}else if(e.button===0&&aMode){aMode=false;attackClick();}
