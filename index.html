@@ -143,6 +143,8 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
   <div class="opt"><span>대상 공격 키 사용</span><div class="seg" data-k="tg"><button type="button" data-v="on">켜기</button><button type="button" data-v="off">끄기</button></div></div>
   <div class="hint" id="tgHint"></div>
   <div class="sec">화면</div>
+  <div class="opt"><span>캐릭터 모양</span><div class="seg" data-k="tok"><button type="button" data-v="b">칼날 실루엣</button><button type="button" data-v="classic">기본</button></div></div>
+  <div class="hint" id="tokHint"></div>
   <label for="sens">마우스 감도</label>
   <div class="row"><input id="sens" type="range" min="0.2" max="3" step="0.05" value="1"><span id="sv">1.00</span></div>
   <div id="note">게임 화면을 클릭하면 마우스가 고정되고 감도가 적용돼요.</div>
@@ -171,6 +173,7 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
   <div class="bind"><span>기력 가득 채우기</span><kbd id="k-vp">2</kbd><button type="button" class="ghost" data-act="vp">변경</button></div><div class="kw tabhide" id="w-vp"></div>
   <div class="bind"><span>D 기력 2배 소모 해제</span><kbd id="k-dx">3</kbd><button type="button" class="ghost" data-act="dx">변경</button></div><div class="kw tabhide" id="w-dx"></div>
   <div class="bind"><span>간장과 막야 켜기/끄기</span><kbd id="k-it">4</kbd><button type="button" class="ghost" data-act="it">변경</button></div><div class="kw tabhide" id="w-it"></div>
+  <div class="bind"><span>캐릭터 모양 바꾸기</span><kbd id="k-tk">5</kbd><button type="button" class="ghost" data-act="tk">변경</button></div><div class="kw tabhide" id="w-tk"></div>
   <div class="sec">선입력</div>
   <div class="opt"><span>선입력 방식</span><div class="seg" data-k="bufm"><button type="button" data-v="last">마지막 입력만</button><button type="button" data-v="queue">순서대로</button></div></div>
   <div class="hint" id="bufmHint"></div>
@@ -275,6 +278,10 @@ const OTHER={dual:'double',double:'dual'};
 // 수치: 나무위키 기준. "가정"은 위키에 없어 임시로 넣은 값
 // 패치노트: 공개 링크에 새로 올릴 때마다 맨 위에 하나 추가 (no가 1씩 올라감). 맨 위 항목이 현재 패치
 const NOTES=[
+ {no:37,date:'2026-12-08',title:'새 캐릭터 모양 (칼날 실루엣)',items:[
+  '블레어 모양을 새 디자인 <b>칼날 실루엣</b>으로 바꿨어요. 작은 몸통 밖으로 쌍검·쌍날검이 크게 뻗어 나와서 바라보는 방향과 폼이 잘 보여요.',
+  '강화 평타가 차 있으면 주황 빛과 금색 칼날, 시프트는 몸을 감싸는 흰 게이지로 보여요.',
+  '예전 모양이 더 좋으면 <b>게임 설정 → 화면 → 캐릭터 모양</b>에서 <b>기본</b>을 고르거나, 게임 중에 <b>5</b> 키로 바로 바꿀 수 있어요. 어느 쪽을 많이 쓰는지 집계해서 다음 업데이트에 반영할게요.']},
  {no:36,date:'2026-12-08',title:'개선사항 보내기 집계 수정',items:[
   '개선사항 보내기를 휠 클릭으로 새 탭에 열 때 집계되지 않던 문제를 고쳤어요.']},
  {no:35,date:'2026-12-07',title:'방문자 수 집계',items:[
@@ -437,6 +444,9 @@ const saveFxo=()=>{try{localStorage.setItem('blair_fxo',JSON.stringify(FXO))}cat
 // 선입력 (키 설정 탭): 방식 'last' = 기억 칸 하나, 새 키가 덮어씀 / 'queue' = 누른 순서대로 3개까지. 시간 = 동작이 끝나기 몇 초 전부터 받을지
 let bufMode='last',bufWin=CFG.buf;
 try{const bm=localStorage.getItem('blair_bufmode');if(bm==='last'||bm==='queue')bufMode=bm;const bw=parseFloat(localStorage.getItem('blair_bufwin'));if(bw>=0&&bw<=1)bufWin=bw;}catch(e){}
+// 캐릭터 모양: 'b' = 칼날 실루엣 (시안 B, 기본) / 'classic' = 예전 동그라미
+let tokStyle='b';try{const t=localStorage.getItem('blair_tok');if(t==='b'||t==='classic')tokStyle=t;}catch(e){}
+const TOK_NAME={b:'칼날 실루엣',classic:'기본'};
 let dmMove=false,dmPat='wander',dmSpd=2,dmAtk=false,dmDiff='normal';
 try{dmMove=localStorage.getItem('blair_dmove')==='1';dmAtk=localStorage.getItem('blair_datk')==='1';const pt=localStorage.getItem('blair_dpat');if(['line','circle','wander','flee'].includes(pt))dmPat=pt;
  const sp=parseFloat(localStorage.getItem('blair_dspd'));if(sp>=0.5&&sp<=4)dmSpd=sp;const df=localStorage.getItem('blair_ddiff');if(['easy','normal','hard'].includes(df))dmDiff=df;}catch(e){}
@@ -458,6 +468,7 @@ function showOpts(){$('cdrv').textContent=String(cdrStat);$('cdr').value=cdrStat
  $('apsHint').textContent=`스탯창: 쌍날검 ${asStat('double',false).toFixed(2)} · 쌍검 ${asStat('dual',false).toFixed(2)} · R 중 +${(CFG.asBase*CFG.R.as).toFixed(2)} → 평타 주기 쌍날검 ${(1/apsNow('double',false)).toFixed(2)}초 · 쌍검 ${(1/apsNow('dual',false)).toFixed(2)}초 (1타→2타 ${(CFG.dualGap/apsNow('dual',false)).toFixed(3)}초)`;
  $('fxHint').textContent=fxMode==='fx'?'영상 연출을 참고한 이펙트예요. 아래에서 판정 범위 선을 켜고 끌 수 있어요':'판정 범위 도형만 깜빡이는 처음 버전이에요 (판정 범위 항상 표시)';
  $('hitRow').classList.toggle('off',fxMode==='clean');
+ $('tokHint').textContent=`새 디자인(칼날 실루엣)과 예전 모양을 바꿔 쓸 수 있어요. 게임 중에는 ${keyName(keys.tk)} 키로 바로 바꿔요.`;
  $('bufw').value=bufWin;$('bufwv').textContent=bufWin.toFixed(2);
  $('bufmHint').textContent=bufMode==='last'?'기억 칸이 하나예요. 새로 누른 키가 앞에 기억한 키를 덮어써요. D R D를 너무 빨리 누르면 R이 사라져요.':'누른 순서대로 3개까지 기억했다가 차례로 써요. D R D를 빨리 눌러도 셋 다 나가요.';
  $('bufwHint').textContent=bufWin>0?`동작(스킬 시전, 돌진)이 끝나기 ${bufWin.toFixed(2)}초 전부터 누른 키를 기억했다가 끝나는 순간 써요. 그보다 일찍 누른 키는 버려져요. 기본 0.4초 (가정)`:'선입력 없음: 동작 중에 누른 스킬 키는 전부 버려져요.';
@@ -467,7 +478,7 @@ function showOpts(){$('cdrv').textContent=String(cdrStat);$('cdr').value=cdrStat
  $('vol').value=Math.round(vol*100);$('volv').textContent=String(Math.round(vol*100));$('vol').closest('.row').classList.toggle('off',!sndOn);
  showKeys();
  $('blinkHint').textContent=blinkLv===1?'커서 쪽으로 최대 3m 순간이동 · 쿨다운 90초 · 쿨다운 감소 스탯 영향 없음 (가정)':'쿨다운 45초 · 쓰고 나서 2.5초 동안 이동 속도 +15%, 허수아비와 부딪히지 않음';
- for(const g of document.querySelectorAll('.seg')){const k=g.dataset.k,v=k==='hit'?(showHit?'on':'off'):k==='item'?(itemOn?'on':'off'):k==='blink'?String(blinkLv):k==='snd'?(sndOn?'on':'off'):k==='tg'?(tgOn?'on':'off'):k==='fxo'?(FXO[g.dataset.o]?'on':'off'):k==='dmv'?(dmMove?'on':'off'):k==='datk'?(dmAtk?'on':'off'):k==='dpat'?dmPat:k==='ddiff'?dmDiff:k==='bufm'?bufMode:fxMode;for(const b of g.children)b.classList.toggle('on',b.dataset.v===v);}}
+ for(const g of document.querySelectorAll('.seg')){const k=g.dataset.k,v=k==='hit'?(showHit?'on':'off'):k==='item'?(itemOn?'on':'off'):k==='blink'?String(blinkLv):k==='snd'?(sndOn?'on':'off'):k==='tg'?(tgOn?'on':'off'):k==='fxo'?(FXO[g.dataset.o]?'on':'off'):k==='dmv'?(dmMove?'on':'off'):k==='datk'?(dmAtk?'on':'off'):k==='dpat'?dmPat:k==='ddiff'?dmDiff:k==='bufm'?bufMode:k==='tok'?tokStyle:fxMode;for(const b of g.children)b.classList.toggle('on',b.dataset.v===v);}}
 $('aps').addEventListener('input',()=>{apsBase=parseFloat($('aps').value);try{localStorage.setItem('blair_as',String(apsBase))}catch(e){}showOpts();});
 $('vol').addEventListener('input',()=>{vol=parseFloat($('vol').value)/100;if(MG)MG.gain.value=vol;try{localStorage.setItem('blair_vol',String(vol))}catch(e){}$('volv').textContent=String(Math.round(vol*100));});
 $('vol').addEventListener('change',()=>{audioInit();setTimeout(()=>sfx('baDouble'),40);});   // 손을 떼면 미리 듣기
@@ -547,6 +558,7 @@ for(const g of document.querySelectorAll('.seg'))for(const b of g.children)b.add
  else if(g.dataset.k==='dmv'){dmMove=b.dataset.v==='on';if(dmMove)gcEvent('dummy-move-on','허수아비 이동 켬');try{localStorage.setItem('blair_dmove',dmMove?'1':'0')}catch(e){}if(S&&!dmMove)dmHome();}   // 이동을 끄면 제자리로
  else if(g.dataset.k==='datk'){dmAtk=b.dataset.v==='on';if(dmAtk)gcEvent('dummy-attack-on','허수아비 공격 켬');try{localStorage.setItem('blair_datk',dmAtk?'1':'0')}catch(e){}if(S){S.d.ai.cast=null;S.d.ai.cd=1.5;}}
  else if(g.dataset.k==='dpat'){dmPat=b.dataset.v;try{localStorage.setItem('blair_dpat',dmPat)}catch(e){}if(S){S.d.ai.goal=null;S.d.ai.wait=0;}}
+ else if(g.dataset.k==='tok')setTok(b.dataset.v,false);
  else if(g.dataset.k==='bufm'){bufMode=b.dataset.v;gcEvent('bufmode-'+bufMode,'선입력 방식: '+(bufMode==='last'?'마지막 입력만':'순서대로'));try{localStorage.setItem('blair_bufmode',bufMode)}catch(e){}if(S)S.bufq=[];}
  else if(g.dataset.k==='ddiff'){dmDiff=b.dataset.v;try{localStorage.setItem('blair_ddiff',dmDiff)}catch(e){}}
  else if(g.dataset.k==='item')setItem(b.dataset.v==='on',false);
@@ -563,7 +575,10 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
 document.addEventListener('pointerlockerror',failLock);
 function openMenu(){menuOpen=true;rHeld=false;aMode=false;spaceHeld=false;$('menu').classList.remove('hide');$('go').textContent='계속';}
 function closeMenu(lock){if(capture)endCapture('');menuOpen=false;$('menu').classList.add('hide');if(lock)tryLock();}
-$('go').addEventListener('click',()=>{audioInit();if($('go').textContent==='시작')gcEvent('start','게임 시작');closeMenu(true);});
+$('go').addEventListener('click',()=>{audioInit();if($('go').textContent==='시작'){gcEvent('start','게임 시작');gcEvent('play-model-'+tokStyle,'시작할 때 캐릭터 모양: '+TOK_NAME[tokStyle]);}closeMenu(true);});
+// 캐릭터 모양 바꾸기 (메뉴, 단축키). 선호도 집계: 바꿀 때마다 어느 쪽으로 바꿨는지
+function setTok(v,toast){if(v===tokStyle){showOpts();return;}tokStyle=v;try{localStorage.setItem('blair_tok',v)}catch(e){}
+ gcEvent('model-switch-'+v,'캐릭터 모양을 '+TOK_NAME[v]+'(으)로 바꿈');if(toast&&S)warn('캐릭터 모양: '+TOK_NAME[v],COL.warn);showOpts();}
 // 방문자 수 집계 (GoatCounter, 쿠키 없음): 깃허브 페이지 같은 공개 주소에서만. Claude 아티팩트, 내 컴퓨터 파일, 자동 테스트 화면은 제외
 const GC_URL='https://hajehuk.goatcounter.com/count';
 if(location.protocol.indexOf('http')===0&&!/claude|anthropic|localhost|127\.0\.0\.1/.test(location.hostname)&&location.hash!=='#test'){
@@ -597,14 +612,14 @@ const keyOk=c=>typeof c==='string'&&!FIXED[c]&&(/^Key[A-Z]$/.test(c)||/^Digit\d$
 const jong=n=>{const c=n.charCodeAt(n.length-1);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28;return /[036MN]$|Tab$/.test(n)?1:/[178LR]$/.test(n)?8:0;};
 const eun=n=>jong(n)?'은':'는',ro=n=>{const j=jong(n);return j&&j!==8?'으로':'로';};
 const KNAME={d:'시프트 러시',f:'블링크',a:'공격 이동',s:'정지',tg:'대상 공격',cam:'카메라 고정 켜기/끄기',hold:'누르는 동안 카메라 고정',rs:'초기화',
- cd:'쿨다운·효과 초기화',vp:'기력 가득 채우기',dx:'D 기력 2배 소모 해제',it:'간장과 막야 켜기/끄기'};
-const KEYS0={d:'KeyD',f:'KeyF',a:'KeyA',s:'KeyS',tg:'KeyT',cam:'KeyY',hold:'Space',rs:'Backspace',cd:'Digit1',vp:'Digit2',dx:'Digit3',it:'Digit4'};
+ cd:'쿨다운·효과 초기화',vp:'기력 가득 채우기',dx:'D 기력 2배 소모 해제',it:'간장과 막야 켜기/끄기',tk:'캐릭터 모양 바꾸기'};
+const KEYS0={d:'KeyD',f:'KeyF',a:'KeyA',s:'KeyS',tg:'KeyT',cam:'KeyY',hold:'Space',rs:'Backspace',cd:'Digit1',vp:'Digit2',dx:'Digit3',it:'Digit4',tk:'Digit5'};
 const share=(a,b)=>(a==='tg'&&b==='a')||(a==='a'&&b==='tg');   // 대상 공격과 공격 이동은 같은 키 가능
 function keysValid(){const ids=Object.keys(KNAME);return ids.every(a=>keyOk(keys[a])&&ids.every(b=>a===b||share(a,b)||keys[a]!==keys[b]));}
 let keys={...KEYS0},capture=null,tgOn=false;
 try{const k=JSON.parse(localStorage.getItem('blair_keys')||'null');
  if(k)for(const a of Object.keys(KNAME))if(keyOk(k[a]))keys[a]=k[a];
- if(!keysValid())keys={...KEYS0};
+ if(!keysValid()){const sv=keys.tk;for(const c of ['Digit5','Digit6','Digit7','Digit8','Digit9','Digit0']){keys.tk=c;if(keysValid())break;}if(!keysValid())keys={...KEYS0};}   // 새로 생긴 키가 예전에 지정한 키와 겹치면 빈 숫자 키로
  tgOn=localStorage.getItem('blair_tg')==='1';}catch(e){}
 const saveKeys=()=>{try{localStorage.setItem('blair_keys',JSON.stringify(keys))}catch(e){}};
 // 지정하면 주의 문구가 뜨는 입력
@@ -662,7 +677,7 @@ function clearDx(){S.dChain=false;warn('D 기력 2배 소모 해제',COL.warn);l
 // 기능 실행 (키보드·마우스 공통)
 const ACTION={d:()=>castD(),f:()=>castF(),a:()=>{aMode=true;},s:()=>{S.p.move=null;S.p.amove=null;S.p.target=false;aMode=false;cmdMotion();cancelAtks('정지로');},
  tg:()=>{if(tgOn)targetAttack();},cam:()=>{camLock=!camLock;try{localStorage.setItem('blair_camlock',camLock?'1':'0')}catch(e){}warn(camLock?'카메라 고정 켜짐':'카메라 고정 꺼짐',COL.warn);},
- hold:()=>{spaceHeld=true;},rs:()=>reset(),cd:resetCd,vp:fillVP,dx:clearDx,it:()=>{setItem(!itemOn,true);showOpts();}};
+ hold:()=>{spaceHeld=true;},rs:()=>reset(),cd:resetCd,vp:fillVP,dx:clearDx,it:()=>{setItem(!itemOn,true);showOpts();},tk:()=>setTok(tokStyle==='b'?'classic':'b',true)};
 function pressInput(code,rep){   // 처리한 입력이면 true
  if(code==='KeyQ'||code==='KeyW'||code==='KeyE'){if(!rep)castBasic(code[3]);return true;}
  if(code==='KeyR'){if(!rep)castR();return true;}
@@ -1191,6 +1206,21 @@ function drawVfx(layer){
   ctx.globalCompositeOperation='source-over';}
 }
 // R 발동: 화면 가장자리 붉은 불꽃 → 푸른 불꽃, 켜져 있는 동안 옅은 푸른 테두리
+// 캐릭터 모양 B '칼날 실루엣' (시안 캔버스 B와 같은 도형, 몸통 반지름 21 기준 좌표)
+// 작은 몸통 밖으로 무기가 크게 뻗음. 강평 준비 = 주황 빛 + 금색 칼날, 시프트 = 흰 게이지
+const TOKB={blade:new Path2D('M -8 -1.8 L 20 -3.2 L 30 0 L 20 3.2 L -8 1.8 Z'),glaive:new Path2D('M -36 0 L -24 -5.5 L -15 -2 L 15 -2 L 24 -5.5 L 36 0 L 24 5.5 L 15 2 L -15 2 L -24 5.5 Z'),grip:new Path2D('M -6 -4 L -6 4 M 6 -4 L 6 4')};
+function drawTokenB(PX,PY,PR,face,form,col,aura){const k=PR/21,ORG='#ffb347';   // R 켰을 때 고리는 원래 게임 연출을 같이 씀
+ if(aura){const pu=0.5+0.5*Math.sin(S.t*4.5);ctx.save();ctx.globalCompositeOperation='lighter';glow(PX,PY,50*k,ORG,0.3+0.2*pu);ctx.restore();}
+ ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(PX+3,PY+6,PR,PR*.75,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=col;ctx.beginPath();ctx.arc(PX,PY,PR,0,Math.PI*2);ctx.fill();
+ const hl=ctx.createRadialGradient(PX-6*k,PY-6*k,0,PX-6*k,PY-6*k,12*k);hl.addColorStop(0,'rgba(255,255,255,.6)');hl.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=hl;ctx.fill();
+ ctx.strokeStyle='rgba(12,17,24,.5)';ctx.lineWidth=1.5;ctx.stroke();
+ ctx.save();ctx.translate(PX,PY);ctx.rotate(face);ctx.scale(k,k);ctx.lineJoin='round';ctx.fillStyle=aura?GOLD:'#eaf7ff';ctx.strokeStyle='#0c1118';
+ if(form==='dual')for(const [y,r] of [[-15,-14],[15,14]]){ctx.save();ctx.translate(6,y);ctx.rotate(r*Math.PI/180);ctx.scale(1.3,1.3);ctx.lineWidth=1.1;ctx.fill(TOKB.blade);ctx.stroke(TOKB.blade);ctx.restore();}
+ else{ctx.save();ctx.translate(6,15);ctx.scale(1.05,1.05);   // 쌍날검: 몸 옆에서 바라보는 방향과 나란히 듦 (예전 모양과 같은 방향)
+  ctx.lineWidth=1.1;ctx.fill(TOKB.glaive);ctx.stroke(TOKB.glaive);ctx.lineWidth=1.6;ctx.lineCap='round';ctx.stroke(TOKB.grip);ctx.restore();}
+ ctx.strokeStyle='rgba(234,247,255,.85)';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(25,-6);ctx.lineTo(31,0);ctx.lineTo(25,6);ctx.stroke();   // 바라보는 방향
+ ctx.restore();ctx.lineCap='butt';ctx.lineJoin='miter';}
 function drawRfx(){
  ctx.save();ctx.globalCompositeOperation='lighter';
  const f=S.rfx;
@@ -1282,6 +1312,8 @@ function draw(){
    glow(PX,PY,PR*2.4,CY,0.65);}
   ctx.restore();}
  const aura=S.eba&&FXO.ebaAura;   // 강평 준비: 몸 주위 금색 빛, 칼날 금색, 도는 불씨 두 개
+ if(tokStyle==='b')drawTokenB(PX,PY,PR,p.face,p.form,col,aura);
+ else{
  if(aura){const pu=0.5+0.5*Math.sin(S.t*7);ctx.save();ctx.globalCompositeOperation='lighter';glow(PX,PY,PR*2.3,GOLD,0.34+0.18*pu);ctx.restore();}
  ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(PX+3,PY+6,PR,PR*.75,0,0,Math.PI*2);ctx.fill();
  const g=ctx.createRadialGradient(PX-PR*.35,PY-PR*.35,PR*.1,PX,PY,PR);g.addColorStop(0,'#ffffff');g.addColorStop(.4,col);g.addColorStop(1,rgba(col,.6));
@@ -1291,7 +1323,11 @@ function draw(){
  else{const ax=PX-fy*PR*.7,ay=PY+fx*PR*.7;seg(ax-fx*PR*1.4,ay-fy*PR*1.4,ax+fx*PR*1.8,ay+fy*PR*1.8);}
  ctx.lineCap='butt';
  if(aura){ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<2;i++){const a=S.t*4+i*Math.PI,ox=PX+Math.cos(a)*PR*1.55,oy=PY+Math.sin(a)*PR*1.55;glow(ox,oy,7,GOLD,0.9);ctx.fillStyle='#fff6d8';ctx.beginPath();ctx.arc(ox,oy,2,0,Math.PI*2);ctx.fill();}ctx.restore();}
- if(S.shift>0){ctx.strokeStyle=COL.warn;ctx.lineWidth=3;ctx.beginPath();ctx.arc(PX,PY,PR+6,-Math.PI/2,-Math.PI/2+Math.PI*2*S.shift/CFG.shift);ctx.stroke();}
+ }
+ if(S.shift>0){const fr=S.shift/CFG.shift;
+  if(tokStyle==='b'){const r=33*PR/21;ctx.strokeStyle='rgba(232,246,255,.14)';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(PX,PY,r,0,Math.PI*2);ctx.stroke();   // 칼날 실루엣: 몸을 감싸는 흰 게이지
+   ctx.strokeStyle='#e8f6ff';ctx.lineCap='round';ctx.beginPath();ctx.arc(PX,PY,r,-Math.PI/2,-Math.PI/2+Math.PI*2*fr);ctx.stroke();ctx.lineCap='butt';}
+  else{ctx.strokeStyle=COL.warn;ctx.lineWidth=3;ctx.beginPath();ctx.arc(PX,PY,PR+6,-Math.PI/2,-Math.PI/2+Math.PI*2*fr);ctx.stroke();}}
  if(p.shield>0&&!FX)ring(PX,PY,PR+11,rgba(COL.vp,.85),2);
  if(S.stun>0){ctx.fillStyle='rgba(40,46,58,.45)';ctx.beginPath();ctx.arc(PX,PY,PR,0,Math.PI*2);ctx.fill();   // 스턴: 몸이 어두워지고 별 세 개가 돎
   for(let i=0;i<3;i++){const a=S.t*6+i*Math.PI*2/3,sx2=PX+Math.cos(a)*PR*1.15,sy2=PY-PR*0.2+Math.sin(a)*PR*0.45;ctx.fillStyle=COL.warn;ctx.beginPath();for(let j=0;j<10;j++){const r=j%2?2.2:5.5,b=j*Math.PI/5-Math.PI/2;ctx.lineTo(sx2+Math.cos(b)*r,sy2+Math.sin(b)*r);}ctx.closePath();ctx.fill();}
@@ -1401,7 +1437,7 @@ function drawPanel(){
  for(let i=logScroll;i<S.log.length&&i<logScroll+rows;i++){const e=S.log[i];txt(e.t.toFixed(2),x+18,y,11,'#5f6f84');txt(e.text,x+62,y,12.5,e.c,'left',400,PANEL-82);y+=22;}
  if(mx>0){const top=78,hgt=rows*22,bh=Math.max(24,hgt*rows/S.log.length),by=top+(hgt-bh)*(logScroll/mx);   // 스크롤 막대
   ctx.fillStyle='#1b2635';rr(W-9,top,4,hgt,2);ctx.fill();ctx.fillStyle=logScroll?COL.warn:'#3a4c63';rr(W-9,by,4,bh,2);ctx.fill();}
- txt(`마우스 감도 ${sens.toFixed(2)} · ${locked?'마우스 고정됨':'마우스 고정 안 됨'}`,x+18,H-48,12,'#7f8ea3');
+ txt(`마우스 감도 ${sens.toFixed(2)} · ${locked?'마우스 고정됨':'마우스 고정 안 됨'} · ${keyName(keys.tk)} 캐릭터 모양`,x+18,H-48,12,'#7f8ea3','left',400,PANEL-30);
  txt(`${keyName(keys.cd)} 쿨다운·효과 초기화 · ${keyName(keys.vp)} 기력 가득`,x+18,H-92,12,COL.warn,'left',400,PANEL-30);
  txt(`${keyName(keys.dx)} D 기력 2배 소모 해제${tgOn?` · ${keyName(keys.tg)} 대상 공격`:''}`,x+18,H-70,12,COL.warn,'left',400,PANEL-30);
  txt(`${keyName(keys.a)}+좌클릭 공격 이동 · Esc 메뉴 · ${keyName(keys.rs)} 초기화`,x+18,H-26,12,'#7f8ea3','left',400,PANEL-30);
