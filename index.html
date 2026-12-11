@@ -108,7 +108,7 @@ button:focus-visible,input:focus-visible,.fb:focus-visible{outline:2px solid var
    <b>우클릭</b><span>이동 · 허수아비를 찍으면 평타</span>
    <b><span id="kn-a">A</span> + 좌클릭</b><span>공격 이동 · 찍은 곳 4m 안 허수아비 공격</span>
    <b>Q W E</b><span>현재 폼 스킬, 커서 방향 (쌍날검 W 중 이동 가능)</span>
-   <b id="kn-d">D</b><span>폼 전환 돌진 + 시프트 · 스킬 후 1초 안이면 연계 + 강화 평타 · D만 연달아 쓰면 기력 2배</span>
+   <b id="kn-d">D</b><span>폼 전환 돌진 + 시프트 · 스킬 후딜 중이면 연계 · D만 연달아 쓰면 기력 2배</span>
    <b>R</b><span>XMS-5 활성화 · 다시 누르면 끝없는 추적 (폼 전환 + 시프트 · 스킬 직후면 연계)</span>
    <b id="kn-f">F</b><span>블링크 · 커서 쪽 최대 3m 순간이동</span>
    <b id="tgName">T</b><span id="tgDesc">대상 공격</span>
@@ -281,6 +281,16 @@ const OTHER={dual:'double',double:'dual'};
 // 수치: 나무위키 기준. "가정"은 위키에 없어 임시로 넣은 값
 // 패치노트: 공개 링크에 새로 올릴 때마다 맨 위에 하나 추가 (no가 1씩 올라감). 맨 위 항목이 현재 패치
 const NOTES=[
+ {no:39,date:'2026-12-11',title:'스킬 타이밍과 규칙 수정',items:[
+  '여러 가지 수치와 규칙을 인게임에 더 가깝게 고쳤어요.',
+  '<b>강화 평타</b>: Q·W·E를 쓰면 다음 평타가 5초 동안 강화돼요. D만 쓰면 시프트만 붙어요.',
+  '<b>D 연계</b>: 스킬 후딜 중에 D를 써야 연계로 나가요. 후딜이 지나면 연계 없이 나가요 (Q는 약 0.76초, 쌍검 W 0.46초, E 0.33초 안).',
+  '스킬 시전 중에 D를 누르면 시전이 끝나는 순간 바로 나가요.',
+  '스킬 판정 시각과 후딜을 고쳤어요 (Q 1타 0.2초·2타 0.6초, 쌍검 W 0.33초, E 0.2초).',
+  '<b>쌍날검 W</b>: 쿨다운이 다 돈 뒤부터 돌고, 도는 동안에는 끝없는 추적을 쓸 수 없어요.',
+  'R 켜기에 0.1초 시전이, 끝없는 추적 착지 뒤에 0.23초 후딜이 생겼어요. 이 후딜 중에 D를 쓰면 연계로 나가요.',
+  '쌍검 E에 맞은 허수아비는 80% 느려졌다가 0.75초에 걸쳐 풀려요.',
+  '쌍날검 Q 기력 소모를 40으로, 기본 공격 속도를 0.54로 맞췄어요.']},
  {no:38,date:'2026-12-08',title:'이름 변경: 블레어 시뮬레이터',items:[
   '이름을 <b>블레어 시뮬레이터</b>로 바꿨어요. 링크는 그대로예요.',
   '인게임 영상 분석과 공개된 정보로 만든 비공식 시뮬레이터라서, 판정 시간·선입력·일부 수치는 실제 게임과 완전히 같지 않을 수 있어요. 다른 점을 발견하면 개선사항 보내기로 알려 주세요.']},
@@ -374,26 +384,27 @@ const CFG={
  pr:0.45,dr:0.6,                 // 블레어, 허수아비 반지름 (가정)
  vpMax:200,vpTick:0.5,vpRegen:5,vpRegenR:2.5,
  aps:0.96,                       // 공격 속도 기본값 = 인게임 스탯창 숫자 (쌍날검 상태, R 없이). 메뉴에서 바꿀 수 있음
- asBase:0.567,                   // 블레어 기본 공격 속도 (추정): 스탯창에서 R을 켜면 +0.17(=30%), 쌍검이면 +0.085(=15%) (인게임 녹화)
+ asBase:0.54,                    // 블레어 기본 공격 속도 = 실험체 0.11 + 쌍검 0.43. 스탯창에서 R을 켜면 +30%, 쌍검이면 +15%만큼 더해짐
  cycleK:{dual:1.26,double:1.02}, // 평타 주기 = 계수 ÷ 스탯창 공격 속도 (인게임 녹화: 쌍검 1.04→1.2초, 1.33→0.951초, 1.5→0.844초 / 쌍날검 0.96→1.067초)
- dualAS:0.15,dualRange:1.8,dblBonus:0.8,dualGap:0.139,baWind:{dual:0.214,double:0.236}, // 쌍검 사거리 1.8m (가정), 쌍검 1타→2타 = 평타 주기 × 0.139 (인게임 녹화 3구간: 0.167/1.2, 0.133/0.951, 0.117/0.844초), 평타 선딜 = 평타 주기 × 쌍검 0.214 / 쌍날검 0.236 (인게임 녹화: 멈춘 순간→첫 타격. 쌍검 0.200/0.951초, 0.184/0.844초 · 쌍날검 0.25/1.06초)
+ dualAS:0.15,dualRange:1.8,dblBonus:0.8,dualGap:0.139,baWind:{dual:0.214,double:0.236}, // 쌍검 사거리 1.8m = 블레어 기본 0.4 + 쌍검 1.4 (영문 위키), 쌍날검은 패시브로 +0.8m, 쌍검 1타→2타 = 평타 주기 × 0.139 (인게임 녹화 3구간: 0.167/1.2, 0.133/0.951, 0.117/0.844초), 평타 선딜 = 평타 주기 × 쌍검 0.214 / 쌍날검 0.236 (인게임 녹화: 멈춘 순간→첫 타격. 쌍검 0.200/0.951초, 0.184/0.844초 · 쌍날검 0.25/1.06초)
  shift:2.5,shiftVP:30,
- ebaCdr:{dual:0.10,double:0.20},ebaVP:{dual:15,double:30},
- D:{cd:0.2,vp:40,win:5,min:1,max:3,speed:11,rad:3,grace:1.0},   // grace: 스킬 시전 후 이 시간 안이면 이동했어도 D가 연계로 나감 (사용자 피드백)
- dm:{home:{x:20,y:20},line:4,orbit:4,wander:6,flee:7,leash:9,slowMul:0.6,range:9,rect:{len:7,wid:1.5},   // 허수아비 움직임·공격 (연습용, 인게임 아님). 쌍검 E 둔화 중에는 40% 느려짐 (가정)
+ ebaCdr:{dual:0.10,double:0.20},ebaVP:{dual:15,double:30},ebaDur:5,   // 강화 평타: Q·W·E·끝없는 추적을 쓰면 5초 동안
+ slowE:0.8,                      // 쌍검 E 둔화: 이동 속도 80% 감소, 0.75초에 걸쳐 풀림
+ D:{cd:0.2,vp:40,win:5,min:1,max:3,speed:11,rad:3},   // 연계: 스킬 후딜(motion) 중에 쓰면. 따로 정해진 유예 시간은 없음
+ dm:{home:{x:20,y:20},line:4,orbit:4,wander:6,flee:7,leash:9,range:9,rect:{len:7,wid:1.5},   // 허수아비 움직임·공격 (연습용, 인게임 아님)
   diff:{easy:{tele:1.0,cd:4.0,stun:0.75,lead:0},normal:{tele:0.75,cd:3.0,stun:1.0,lead:0},hard:{tele:0.55,cd:2.2,stun:1.25,lead:0.6}}},
- R:{cd:60,dur:15,detect:8,lose:30,as:0.30,range:7.5,around:2.5,speed:22,rad:2.5,refund:60,windup:0.27}, // windup: 끝없는 추적 도약 전 기 모으는 시간 (인게임 녹화)
+ R:{cd:60,dur:15,detect:8,lose:30,as:0.30,range:7.5,around:2.5,speed:22,rad:2.5,refund:60,windup:0.3,after:0.23,cast1:0.1}, // windup: 끝없는 추적 시전, after: 착지 후 후딜, cast1: XMS-5 활성화 시전
  B:{range:3,cd:[90,45],spd:0.15,spdDur:2.5}  // 블링크 (영문·일본 위키): 3m, 쿨다운 1레벨 90초 / 2레벨 45초, 2레벨은 2.5초 동안 이동 속도 +15%·충돌 무시
 };
-// t: 시전 후 판정 시각(초, 인게임 60fps 녹화에서 블레어가 움직이기 시작한 프레임부터 측정) / motion: 조작이 막히는 시간(가정)
-// anim: 스킬 동작 전체 길이(영상 측정). motion이 끝난 뒤 anim까지는 새 명령을 내리지 않는 한 동작이 이어지고, 이 동안 D 연계 가능
+// t: 판정 시각(초) / cast: 시전 시간. 이 안에 누른 D는 시전이 끝나는 순간 나감
+// motion: 시전 + 후딜. 다른 스킬과 평타를 막는 시간이고, 이 동안 쓴 D가 연계 / anim: 스킬 동작 전체 길이(그리기용)
 const SK={
- Q:{dual:{name:'이중 참격',cd:8,vp:40,motion:0.75,anim:1.33,hits:[{t:0.23,shape:'rect',len:3,wid:1.2,label:'Q 1타'},{t:0.52,shape:'sector',r:3,ang:180,label:'Q 2타'}]},
-    double:{name:'이중 휩쓸기',cd:8,vp:30,motion:0.75,anim:1.53,heal:true,hits:[{t:0.17,shape:'sector',r:3.5,ang:180,label:'Q 1타'},{t:0.52,shape:'sector',r:3.5,ang:180,label:'Q 2타'}]}},
- W:{dual:{name:'말살',cd:10,vp:30,motion:0.5,anim:1.13,hits:[{t:0.3,shape:'rect',len:4.5,wid:2,label:'W',debuff:'def'}]},
-    double:{name:'칼날폭풍',cd:18,vp:30,motion:1.0,attached:true,mobile:true,channel:{dur:1,tick:0.125,shape:'sector',r:2,ang:120}}},
- E:{dual:{name:'절단 베기',cd:11,vp:40,motion:0.45,anim:0.93,hits:[{t:0.1,shape:'circle',r:3,label:'E',debuff:'slow'}]},
-    double:{name:'반격 베기',cd:11,vp:40,motion:0.45,anim:0.87,shield:1.5,hits:[{t:0.1,shape:'circle',r:3,label:'E'}]}}
+ Q:{dual:{name:'이중 참격',cd:8,vp:40,cast:0.2,motion:0.76,anim:1.33,hits:[{t:0.2,shape:'rect',len:3,wid:1.2,label:'Q 1타'},{t:0.6,shape:'sector',r:3,ang:180,label:'Q 2타'}]},
+    double:{name:'이중 휩쓸기',cd:8,vp:40,cast:0.2,motion:0.76,anim:1.53,heal:true,hits:[{t:0.2,shape:'sector',r:3.5,ang:180,label:'Q 1타'},{t:0.6,shape:'sector',r:3.5,ang:180,label:'Q 2타'}]}},
+ W:{dual:{name:'말살',cd:10,vp:30,cast:0.33,motion:0.46,anim:1.13,hits:[{t:0.33,shape:'rect',len:4.5,wid:2,label:'W',debuff:'def'}]},
+    double:{name:'칼날폭풍',cd:18,vp:30,cast:0,motion:1.13,cdAtEnd:true,attached:true,mobile:true,channel:{dur:1,tick:0.125,shape:'sector',r:2,ang:120}}},   // 쿨다운은 끝난 뒤부터, 도는 동안 D는 바로 쓸 수 있음
+ E:{dual:{name:'절단 베기',cd:11,vp:40,cast:0.2,motion:0.33,anim:0.93,hits:[{t:0.2,shape:'circle',r:3,label:'E',debuff:'slow'}]},
+    double:{name:'반격 베기',cd:11,vp:40,cast:0.2,motion:0.33,anim:0.87,shield:1.5,hits:[{t:0.2,shape:'circle',r:3,label:'E'}]}}
 };
 const AR={w:40,h:40},PANEL=290,HUD=184;
 
@@ -420,7 +431,7 @@ function reset(){
   dCd:0,lastD:-99,dChain:false,shift:0,eba:false,
   r:{cd:0,on:0,hunt:false},b:{cd:0,max:0,spd:0},lastCast:null,wind:null,
   insts:[],fx:[],pops:[],atks:[],log:[],bufq:[],vfx:[],parts:[],rfx:null,atkSide:1,it:{stacks:0,t:0},
-  st:{hits:0,links:0,shifts:0,eba:0,ebaCut:0,dAtk:0,dodged:0,stunned:0},msg:null,ebaFx:null,stun:0};
+  st:{hits:0,links:0,shifts:0,eba:0,ebaCut:0,dAtk:0,dodged:0,stunned:0},msg:null,ebaFx:null,stun:0,ebaT:0,lockT:0,lockLink:null,dq:false};
  logScroll=0;
  log('초기화','#8a96a6');
 }
@@ -479,7 +490,7 @@ function showOpts(){$('cdrv').textContent=String(cdrStat);$('cdr').value=cdrStat
  $('bufmHint').textContent=bufMode==='last'?'기억 칸이 하나예요. 새로 누른 키가 앞에 기억한 키를 덮어써요. D R D를 너무 빨리 누르면 R이 사라져요.':'누른 순서대로 3개까지 기억했다가 차례로 써요. D R D를 빨리 눌러도 셋 다 나가요.';
  $('bufwHint').textContent=bufWin>0?`동작(스킬 시전, 돌진)이 끝나기 ${bufWin.toFixed(2)}초 전부터 누른 키를 기억했다가 끝나는 순간 써요. 그보다 일찍 누른 키는 버려져요. 기본 0.4초 (가정)`:'선입력 없음: 동작 중에 누른 스킬 키는 전부 버려져요.';
  $('dspd').value=dmSpd;$('dspdv').textContent=dmSpd.toFixed(1);$('dpatRow').classList.toggle('off',!dmMove);$('dspdRow').classList.toggle('off',!dmMove);$('ddiffRow').classList.toggle('off',!dmAtk);
- $('dmvHint').textContent=({line:'제자리에서 좌우 4m를 오가요.',circle:'반지름 4m 원을 따라 돌아요.',wander:'주변 6m 안을 걷다가 잠깐 멈추기를 반복해요.',flee:'블레어가 7m 안에 오면 반대쪽으로 도망가요.'})[dmPat]+` 블레어 기본 이동 속도는 ${moveBase.toFixed(2)}m/초. 쌍검 E에 맞으면 40% 느려져요 (가정).`;
+ $('dmvHint').textContent=({line:'제자리에서 좌우 4m를 오가요.',circle:'반지름 4m 원을 따라 돌아요.',wander:'주변 6m 안을 걷다가 잠깐 멈추기를 반복해요.',flee:'블레어가 7m 안에 오면 반대쪽으로 도망가요.'})[dmPat]+` 블레어 기본 이동 속도는 ${moveBase.toFixed(2)}m/초. 쌍검 E에 맞으면 80% 느려졌다가 0.75초에 걸쳐 풀려요.`;
  {const D=CFG.dm.diff[dmDiff];$('datkHint').textContent=`경고 ${D.tele}초 · ${D.cd}초마다 · 맞으면 스턴 ${D.stun}초 · ${D.lead?'움직이는 방향을 예측해서 노림':'지금 위치를 노림'} · 9m 안에서만 공격`;}
  $('vol').value=Math.round(vol*100);$('volv').textContent=String(Math.round(vol*100));$('vol').closest('.row').classList.toggle('off',!sndOn);
  showKeys();
@@ -673,7 +684,7 @@ function targetAttack(){const p=S.p;if(S.stun>0)return;if(!(p.motion&&p.motion.i
 function resetCd(){const p=S.p,d=S.d;
  for(const k of ['Q','W','E'])for(const g of ['dual','double']){S.cd[k][g]=0;S.lk[k][g]=0;}S.dCd=0;S.r.cd=0;S.b.cd=0;S.b.spd=0;
  // 지속 중인 효과도 모두 걷어내고 기본 상태로 (R 버프, 시프트, 강화 평타, D 2배, 보호막, 허수아비 디버프·탐지, 진행 중인 스킬)
- S.r.on=0;S.r.hunt=false;S.shift=0;S.eba=false;S.dChain=false;p.shield=0;S.lastCast=null;
+ S.r.on=0;S.r.hunt=false;S.shift=0;S.eba=false;S.ebaT=0;S.lockT=0;S.lockLink=null;S.dq=false;S.dChain=false;p.shield=0;S.lastCast=null;
  d.slow=0;d.def=0;d.det=false;d.ai.cast=null;d.ai.cd=1.5;S.stun=0;
  S.insts=[];p.motion=null;p.dash=null;S.atks.length=0;S.wind=null;S.bufq=[];
  S.fx=[];S.vfx=[];S.parts=[];S.rfx=null;S.ebaFx=null;S.it.stacks=0;S.it.t=0;
@@ -726,8 +737,8 @@ function attackClick(){const w=cw(),p=S.p,d=S.d,x=clamp(w.x,0,AR.w),y=clamp(w.y,
  p.target=false;p.move=null;p.amove={x,y};cancelAtks('이동으로');}
 
 // ---- 스킬 ----
-const busy=()=>S.p.dash||(S.p.motion&&S.p.motion.t<S.p.motion.dur);
-function buffer(fn,name){const p=S.p,left=p.dash?p.dash.dur-p.dash.t:p.motion.dur-p.motion.t;
+const busy=()=>S.p.dash||(S.p.motion&&S.p.motion.t<S.p.motion.dur)||S.lockT>0;   // lockT: XMS-5 활성화 시전, 끝없는 추적 착지 후 후딜
+function buffer(fn,name){const p=S.p,left=p.dash?p.dash.dur-p.dash.t:(p.motion&&p.motion.t<p.motion.dur)?p.motion.dur-p.motion.t:S.lockT;
  if(left>bufWin){warn(p.dash?'돌진 중':'시전 중');log(`${name} 선입력 안 됨 (동작이 ${left.toFixed(2)}초 남았을 때 누름)`,'#8a96a6');return;}   // 곧 끝나면 기억해 뒀다가 바로 시전
  if(bufMode==='last'){const old=S.bufq[0];if(old&&old.name!==name)log(`${old.name} 선입력이 ${name}에 덮어써짐`,'#8a96a6');S.bufq=[{fn,at:S.t,name}];}
  else{if(S.bufq.length>=3){log(`선입력은 3개까지라 ${name}${eun(name)} 버려짐`,'#8a96a6');return;}S.bufq.push({fn,at:S.t,name});}}
@@ -741,18 +752,21 @@ function castBasic(slot){
  if(rem>0){warn(`${slot} 쿨다운 ${rem.toFixed(1)}초`);return;}
  if(S.vp<def.vp){warn('기력 부족');return;}
  S.vp-=def.vp;S.dChain=false; // 다른 스킬을 쓰면 D 기력 2배 페널티 사라짐
- const c=haste(def.cd);S.cd[slot][f]=c;S.cdMax[slot][f]=c;
+ const c=haste(def.cd),cw=def.cdAtEnd?def.channel.dur:0;S.cd[slot][f]=c+cw;S.cdMax[slot][f]=c+cw;   // 쌍날검 W는 다 돈 뒤부터 쿨다운
  if(shifted){S.shift=0;S.st.shifts++;}                                   // 시프트 소모: 반대 폼에 쿨다운을 넘기지 않음
- else{const o=OTHER[f];if(c>S.lk[slot][o]){S.lk[slot][o]=c;S.lkMax[slot][o]=c;}} // 기본: 같은 칸 공유
+ else{const o=OTHER[f];if(c+cw>S.lk[slot][o]){S.lk[slot][o]=c+cw;S.lkMax[slot][o]=c+cw;}} // 기본: 같은 칸 공유
  const dir=aim();p.face=dir;if(!def.mobile)p.move=null;
  const inst={slot,form:f,def,x:p.x,y:p.y,dir,t:0,hi:0,tick:0,shifted,rOn:S.r.on>0,vpGiven:false,healAt:-9,done:false};
  S.insts.push(inst);S.lastCast={inst,t:S.t};castFx(inst);if(slot==='W'&&f==='dual')sfx('w1jump');p.motion={inst,t:0,dur:def.motion,link:Math.max(def.motion,def.anim||def.motion),cmd:false};
- cancelAtks(`${slot}로`);   // 스킬만으로는 강화 평타가 차지 않음 (인게임: 스킬 직후 D를 써야 '기본 공격 강화', 사용자 제보 + 영상 버프 아이콘 확인)
+ cancelAtks(`${slot}로`);giveEba();   // 스킬을 쓰면 다음 평타가 5초 동안 강화 (D만 쓰면 시프트만)
  log(`${slot} ${def.name}${shifted?' · 시프트':''}`,shifted?COL.warn:COL[f]);
 }
-// D 연계 판정: 스킬 동작 중이거나, 동작이 끝났거나 이동으로 끊었어도 시전 후 1초 안이면 연계
-const castEnd=c=>c.t+(c.inst.def.channel?c.inst.def.channel.dur:0);   // 연계 유예 시작: 보통은 시전 순간, 쌍날검 W처럼 채널 스킬은 채널이 끝난 순간 (사용자 제보)
-function linkSrc(){const p=S.p;if(p.motion)return p.motion.inst;const c=S.lastCast;return c&&S.t-castEnd(c)<=CFG.D.grace?c.inst:null;}
+// D 연계 판정 = 스킬 후딜 중인가 (따로 정해진 유예 시간은 없음). 후딜이 지나거나 스턴에 맞으면 연계 없이 나감
+function linkSrc(){const p=S.p;if(p.motion&&p.motion.t<p.motion.dur)return p.motion.inst;return S.lockT>0?S.lockLink:null;}
+const linkLeft=()=>{const p=S.p;return p.motion&&p.motion.t<p.motion.dur?p.motion.dur-p.motion.t:S.lockT;};
+function giveEba(){S.eba=true;S.ebaT=CFG.ebaDur;}
+// 칼날폭풍이 중간에 끊기면 쿨다운은 그때부터
+function cutChannelCd(inst){if(!inst.def.cdAtEnd)return;const c=haste(inst.def.cd),k=inst.slot,f=inst.form;S.cd[k][f]=c;S.cdMax[k][f]=c;const o=OTHER[f];if(!inst.shifted&&S.lk[k][o]>c){S.lk[k][o]=c;S.lkMax[k][o]=c;}}
 // 허수아비와 몸이 겹치는 거리
 const bodyR=()=>CFG.pr+CFG.dr;
 // 돌진·블링크 착지점이 허수아비와 겹치면 같은 직선 위에서 가장 가까운 바깥 지점으로 옮김 (옆으로 튕겨 나가지 않게)
@@ -764,30 +778,32 @@ function clearLand(sx,sy,tx,ty){const d=S.d,mn=bodyR()+0.01;
  const s1=-b-r,s2=-b+r,k=(s1>=0&&Math.abs(s1-L)<=Math.abs(s2-L))?s1:s2;   // 원래 착지점에서 가까운 쪽 (같으면 허수아비 앞)
  return [clamp(sx+ux*k,CFG.pr,AR.w-CFG.pr),clamp(sy+uy*k,CFG.pr,AR.h-CFG.pr)];}
 function castD(){
- const p=S.p;if(S.stun>0){warn('스턴 중');return;}if(p.dash){buffer(castD,'D');return;}
+ const p=S.p;if(S.stun>0){warn('스턴 중');return;}
+ if(p.motion&&p.motion.t<(p.motion.inst.def.cast||0)){S.dq=true;return;}   // 스킬 시전 중에 누른 D는 시전이 끝나는 순간 나감 (후딜은 건너뜀)
+ S.dq=false;if(p.dash){buffer(castD,'D');return;}
  if(S.dCd>0)return;
  const cost=(S.dChain&&S.t-S.lastD<CFG.D.win)?CFG.D.vp*2:CFG.D.vp; // D만 연달아 쓸 때 두 번째부터 2배
  if(S.vp<cost){warn(`기력 부족 (${cost} 필요)`);return;}
  S.vp-=cost;S.lastD=S.t;S.dChain=true;S.dCd=CFG.D.cd;
  let link=null;const li=linkSrc();
  if(li)link={slot:li.slot,form:li.form};   // 연계: 모션만 끊고 스킬은 원래 자리에서 계속
- if(p.motion){if(p.motion.inst.def.attached){p.motion.inst.done=true;log('칼날폭풍 중단 (연계로 끊김)','#8a96a6');}p.motion=null;}
- S.lastCast=null;
+ if(p.motion){if(p.motion.inst.def.attached&&!p.motion.inst.done){p.motion.inst.done=true;cutChannelCd(p.motion.inst);log('칼날폭풍 중단 (연계로 끊김)','#8a96a6');}p.motion=null;}
+ S.lastCast=null;S.lockT=0;S.lockLink=null;
  const w=cw(),dir=aim();
  let len=clamp(Math.hypot(w.x-p.x,w.y-p.y),CFG.D.min,CFG.D.max);
  const [tx,ty]=clearLand(p.x,p.y,clamp(p.x+Math.cos(dir)*len,CFG.pr,AR.w-CFG.pr),clamp(p.y+Math.sin(dir)*len,CFG.pr,AR.h-CFG.pr));   // 허수아비 위에 떨어지면 돌진 방향 앞뒤로 정리
  len=Math.hypot(tx-p.x,ty-p.y);
  p.form=OTHER[p.form];p.face=dir;p.move=null;
  p.dash={kind:'D',sx:p.x,sy:p.y,tx,ty,t:0,dur:Math.max(0.05,len/CFG.D.speed),link};sfx('d');burstP(p.x,p.y,8,{c:COL[p.form],v:3,life:0.3});
- cancelAtks('D로');if(link)S.eba=true;   // D만 쓰면 시프트만, 스킬 → D 연계면 시프트 + 강화 평타
+ cancelAtks('D로');   // D는 시프트만 줌 (강화 평타는 앞에 쓴 스킬에서)
  log(`D ${link?'연계':'돌진'} → ${FN[p.form]}${cost>CFG.D.vp?' (기력 2배)':''}`,link?COL.warn:COL[p.form]);
 }
 function castR(){
  const p=S.p,d=S.d,huntReady=S.r.on>0&&!S.r.hunt;
- if(S.stun>0){warn('스턴 중');return;}if(huntReady?p.dash:busy()){buffer(castR,'R');return;}   // 끝없는 추적은 D처럼 스킬 시전 중에도 바로 나감 (연계)
+ if(S.stun>0){warn('스턴 중');return;}if(huntReady?(p.dash||(p.motion&&p.motion.inst.def.channel&&p.motion.t<p.motion.dur)):busy()){buffer(castR,'R');return;}   // 끝없는 추적은 스킬 후딜 중에도 바로 나감 (연계). 쌍날검 W가 도는 동안은 못 씀
  if(!huntReady&&p.motion)p.motion=null;
  if(S.r.on<=0){if(S.r.cd>0){warn(`R 쿨다운 ${S.r.cd.toFixed(1)}초`);return;}
-  S.r.on=CFG.R.dur;S.r.hunt=false;S.dChain=false; // 쿨다운은 버프가 끝나야 돌기 시작. R 발동은 강화 평타를 주지 않음 (사용자 제보)
+  S.r.on=CFG.R.dur;S.r.hunt=false;S.dChain=false;S.lockT=CFG.R.cast1;S.lockLink=null; // 쿨다운은 버프가 끝나야 돌기 시작. R 발동은 강화 평타를 주지 않음 (사용자 제보). 시전 0.1초
   vfx('rring',{x:p.x,y:p.y,r:CFG.R.detect,life:0.8});vfx('ract',{x:p.x,y:p.y,life:0.75});sfx('r');S.rfx={age:0};S.fx.push({k:'ring',x:p.x,y:p.y,r:CFG.R.detect,c:COL.vp,age:0,life:0.8});log('R XMS-5 활성화',COL.vp);return;}
  if(S.r.hunt){warn('끝없는 추적은 이미 썼어요');return;}
  if(!d.det){warn('탐지된 대상이 없어요 (8m 안으로)');return;}
@@ -799,9 +815,9 @@ function castR(){
  lx=clamp(lx,CFG.pr,AR.w-CFG.pr);ly=clamp(ly,CFG.pr,AR.h-CFG.pr);
  const len=Math.hypot(lx-p.x,ly-p.y);
  if(len>CFG.R.range){warn(`사거리 밖 (${len.toFixed(1)}m / 7.5m)`);return;}
- const li=linkSrc(),link=li?{slot:li.slot,form:li.form}:null;   // 연계: D와 같음 (시전 중이거나 시전 후 1초 안)
- if(p.motion){if(p.motion.inst.def.attached){p.motion.inst.done=true;log('칼날폭풍 중단 (연계로 끊김)','#8a96a6');}p.motion=null;}
- const used=Math.floor(S.vp);S.vp=0;S.r.hunt=true;S.eba=true;S.dChain=false;cancelAtks('R로');p.move=null;p.face=Math.atan2(ly-p.y,lx-p.x);
+ const li=linkSrc(),link=li?{slot:li.slot,form:li.form}:null;   // 연계: D와 같음 (스킬 후딜 중)
+ if(p.motion)p.motion=null;
+ const used=Math.floor(S.vp);S.vp=0;S.r.hunt=true;giveEba();S.dChain=false;S.lockT=0;cancelAtks('R로');p.move=null;p.face=Math.atan2(ly-p.y,lx-p.x);
  p.form=OTHER[p.form];S.shift=CFG.shift;S.lastCast=null;burstP(p.x,p.y,8,{c:COL[p.form],v:3,life:0.3});   // 인게임 녹화: 누르는 순간 폼이 바뀌고 D와 같은 시프트 버프(2.5초)가 생김
  p.dash={kind:'hunt',sx:p.x,sy:p.y,tx:lx,ty:ly,t:-CFG.R.windup,dur:Math.max(0.05,len/CFG.R.speed),link};   // 착지점은 누른 순간 정해짐. 대상이 움직여도 따라가지 않음 (인게임)vfx('mark',{layer:'ground',x:lx,y:ly,r:CFG.R.rad,life:CFG.R.windup+p.dash.dur+0.08});sfx('hunt');   // t가 0이 될 때까지 기를 모은 뒤 도약
  log(`R 끝없는 추적${link?' 연계':''} → ${FN[p.form]} · 시프트 (기력 ${used} 소모)`,link?COL.warn:COL.vp);
@@ -854,7 +870,7 @@ function dashEnd(q){
   if(q.link)linkHit(q.link);
  }else{
   S.fx.push({k:'shape',h:{shape:'circle',r:CFG.R.rad},x:p.x,y:p.y,dir:0,c:COL.vp,age:0,life:0.5});
-  vfx('burst',{x:p.x,y:p.y,r:CFG.R.rad,rot:Math.random()*6,life:0.7});sfx('huntLand');burstP(p.x,p.y,22,{c:CY,v:7,life:0.45});burstP(p.x,p.y,10,{c:WH,v:5,life:0.35});
+  vfx('burst',{x:p.x,y:p.y,r:CFG.R.rad,rot:Math.random()*6,life:0.7});sfx('huntLand');S.lockT=CFG.R.after;S.lockLink={slot:'R',form:p.form};burstP(p.x,p.y,22,{c:CY,v:7,life:0.45});burstP(p.x,p.y,10,{c:WH,v:5,life:0.35});
   if(hitTest({shape:'circle',r:CFG.R.rad},p.x,p.y,0)){
    S.st.hits++;d.flash=0.2;hitSpark(false);itemStack();pop(d.x,d.y,'끝없는 추적',COL.vp,'txtSkill');
    S.vp=Math.min(CFG.vpMax,S.vp+CFG.R.refund);pop(p.x,p.y,`+${CFG.R.refund} 기력`,COL.vp,'txtRes');}
@@ -939,6 +955,8 @@ function walkAround(ux,uy,L,st,goal){const p=S.p,d=S.d,mn=bodyR();
 // ---- 갱신 ----
 function update(dt){
  S.t+=dt;const p=S.p,d=S.d,px0=p.x,py0=p.y;S.stun=Math.max(0,S.stun-dt);
+ if(S.lockT>0){S.lockT=Math.max(0,S.lockT-dt);if(S.lockT<=0)S.lockLink=null;}
+ if(S.eba&&S.ebaT>0){S.ebaT-=dt;if(S.ebaT<=0){S.eba=false;S.ebaT=0;log('강화 평타 사라짐 (5초 지남)','#8a96a6');}}   // 강화 평타는 5초 동안만
  for(const k of ['Q','W','E'])for(const g of ['dual','double']){S.cd[k][g]=Math.max(0,S.cd[k][g]-dt);S.lk[k][g]=Math.max(0,S.lk[k][g]-dt);}
  S.dCd=Math.max(0,S.dCd-dt);S.shift=Math.max(0,S.shift-dt);S.r.cd=Math.max(0,S.r.cd-dt);S.b.cd=Math.max(0,S.b.cd-dt);S.b.spd=Math.max(0,S.b.spd-dt);
  p.shield=Math.max(0,p.shield-dt);p.atkCd=Math.max(0,p.atkCd-dt);
@@ -951,7 +969,8 @@ function update(dt){
  else if(p.motion){const m=p.motion;m.t+=dt;
   if(m.t>=m.link||(m.t>=m.dur&&m.cmd))p.motion=null;
   else if(m.t<m.dur&&m.inst.def.mobile)moveStep(dt,false);}   // 쌍날검 W: 시전 중 우클릭 이동 가능, 평타는 불가
- else if(S.stun<=0)moveStep(dt,true);   // 스턴 중에는 이동·평타 없음
+ else if(S.stun<=0)moveStep(dt,S.lockT<=0);   // 스턴 중에는 이동·평타 없음, 후딜 중에는 평타 없음
+ if(S.dq){if(!p.motion||S.stun>0)S.dq=false;else if(p.motion.t>=(p.motion.inst.def.cast||0)){S.dq=false;castD();}}   // 시전 중에 눌러 둔 D
  const dd=dist(p,d),mn=CFG.pr+CFG.dr;
  if(!p.dash&&!(S.b.spd>0)&&dd<mn-1e-3){   // 겹쳐 있으면 (블링크 2레벨 효과가 끝났을 때 등) 순간이동 대신 짧게 밀려남. 2레벨 효과 중에는 통과
  const push=Math.min(mn-dd,6*dt),a=dd>1e-4?Math.atan2(p.y-d.y,p.x-d.x):p.face+Math.PI;p.x+=Math.cos(a)*push;p.y+=Math.sin(a)*push;}
@@ -989,7 +1008,7 @@ function dmStep(dt){
  const d=S.d,p=S.p,A=d.ai,H=CFG.dm.home;
  if(dmAtk&&dmAttack(dt))return;   // 공격 경고 중에는 멈춰 섬
  if(!dmMove)return;
- const spd=dmSpd*(d.slow>0?CFG.dm.slowMul:1);let gx,gy;
+ const spd=dmSpd*(1-(d.slow>0?CFG.slowE*Math.min(1,d.slow/0.75):0));let gx,gy;   // 쌍검 E 둔화: 80%에서 0.75초에 걸쳐 풀림
  if(dmPat==='line'){if(Math.abs(d.x-(H.x+CFG.dm.line*A.dir))<0.15)A.dir*=-1;gx=H.x+CFG.dm.line*A.dir;gy=H.y;}   // 왕복: 집에서 좌우 4m
  else if(dmPat==='circle'){const a=Math.atan2(d.y-H.y,d.x-H.x),R=CFG.dm.orbit;gx=H.x+Math.cos(a+0.6)*R;gy=H.y+Math.sin(a+0.6)*R;}   // 원: 반지름 4m를 따라 돎
  else if(dmPat==='wander'){   // 무작위: 집 주변 6m 안의 아무 곳으로 걷다가 잠깐 멈춤
@@ -1020,7 +1039,7 @@ function dmAttack(dt){
 function rectHitsPlayer(c){const p=S.p,co=Math.cos(c.dir),si=Math.sin(c.dir),dx=p.x-c.x,dy=p.y-c.y,u=dx*co+dy*si,v=-dx*si+dy*co,Rc=CFG.dm.rect;
  return Math.hypot(u-clamp(u,0,Rc.len),v-clamp(v,-Rc.wid/2,Rc.wid/2))<=CFG.pr;}   // 블레어 몸(원)이 직사각형에 닿으면 맞음
 function stunPlayer(t){const p=S.p;S.stun=Math.max(S.stun,t);S.st.stunned++;
- if(p.motion){if(p.motion.inst.def.attached)p.motion.inst.done=true;p.motion=null;}   // 시전 중이던 동작과 칼날폭풍 채널도 끊김
+ if(p.motion){if(p.motion.inst.def.attached&&!p.motion.inst.done){p.motion.inst.done=true;cutChannelCd(p.motion.inst);}p.motion=null;}S.dq=false;   // 시전 중이던 동작과 칼날폭풍 채널도 끊김
  cancelAtks('스턴으로');S.bufq=[];p.move=null;p.amove=null;p.target=false;aMode=false;
  log(`스턴 ${t.toFixed(2)}초 (허수아비 공격에 맞음)`,COL.bad);pop(p.x,p.y,'스턴',COL.bad,'txtSkill');warn(`스턴 ${t.toFixed(2)}초`);sfx('stun');}
 // ---- 이펙트: 스킬 미리보기 영상의 모양, 색, 나오는 순서를 참고해 직접 그림 ----
@@ -1056,8 +1075,8 @@ function crescent(X,Y,R,a0,a1,w,prof,c,al,hot){if(al<=0.01||R<=1||Math.abs(a1-a0
 function castFx(inst){const {x,y,dir}=inst,f=inst.form,s=inst.slot;
  if(s==='Q'){if(f==='dual'){const h=inst.def.hits[0];vfx('q1mark',{layer:'ground',x,y,dir,r:3,len:h.len,wid:h.wid,life:0.95});}
   else vfx('q2mark',{layer:'ground',x,y,dir,r:3.5,life:1.0});}
- else if(s==='W'){if(f==='dual'){vfx('xmark',{layer:'ground',x,y,dir,len:4.5,wid:2,life:0.95});vfx('jumpfx',{x,y,life:0.3});vfx('w1fan',{x,y,dir,len:4.5,wid:2,delay:0.22,life:0.2});}}
- else if(s==='E'){if(f==='dual')vfx('dome',{x,y,dir,r:3,life:0.62});else vfx('vortex',{x,y,r:3,life:0.7});}}
+ else if(s==='W'){if(f==='dual'){vfx('xmark',{layer:'ground',x,y,dir,len:4.5,wid:2,life:0.95});vfx('jumpfx',{x,y,life:0.3});vfx('w1fan',{x,y,dir,len:4.5,wid:2,delay:0.25,life:0.2});}}
+ else if(s==='E'){if(f==='dual')vfx('dome',{x,y,dir,r:3,delay:0.1,life:0.62});else vfx('vortex',{x,y,r:3,delay:0.1,life:0.7});}}   // E 판정 0.2초에 맞춤
 // 블링크 출발·도착 지점: 번쩍이는 빛, 퍼지는 고리, 위로 흩날리는 작은 깃털 조각
 function blinkFx(x,y,arrive){
  vfx('blink',{x,y,life:arrive?0.5:0.42});
@@ -1406,7 +1425,7 @@ function drawHUD(aw){
  ctx.fillStyle='#141d29';rr(bx,r1-9,190,18,9);ctx.fill();
  if(S.shift>0){ctx.fillStyle=rgba(COL.warn,.85);rr(bx,r1-9,190*S.shift/CFG.shift,18,9);ctx.fill();}
  S.shift>0?txtO(`시프트 ${S.shift.toFixed(1)}초`,bx+95,r1,12,'#ffffff'):txt('시프트 없음',bx+95,r1,12,'#7f8ea3','center',700);
- txt(S.eba?'강화 평타 준비':'강화 평타 없음',bx+tot,r1,12,S.eba?COL.warn:'#7f8ea3','right',700);
+ txt(S.eba?(S.ebaT>0?`강화 평타 ${S.ebaT.toFixed(1)}초`:'강화 평타 준비'):'강화 평타 없음',bx+tot,r1,12,S.eba?COL.warn:'#7f8ea3','right',700);
  if(S.r.on>0)txt(`R 활성 ${S.r.on.toFixed(1)}초`,bx+200,r1,12,COL.vp,'left',700);
  // 폼, 기력
  const r2=H-134;
@@ -1426,7 +1445,7 @@ function drawHUD(aw){
   cd:rOn?0:S.r.cd,max:haste(CFG.R.cd),border:COL.vp,glow:rLink?COL.warn:rOn?COL.vp:null,center:rOn?S.r.on.toFixed(1):'',sub:rLink?'연계 가능':rOn?(S.d.det?'대상 탐지됨':'8m 안으로'):'',subC:rLink?COL.warn:undefined});
  const dbl=S.dChain&&S.t-S.lastD<CFG.D.win,dc=dbl?CFG.D.vp*2:CFG.D.vp;
  box(bx+4*(bw+gap),by,{key:keyShort(keys.d),name:'시프트 러시',cost:String(dc),costOk:S.vp>=dc,cd:S.dCd,max:CFG.D.cd,border:COL[o],glow:p.motion?COL.warn:null,
-  center:linkSrc()?'연계!':'',sub:dbl?`2배 ${(CFG.D.win-(S.t-S.lastD)).toFixed(1)}초`:(!p.motion&&linkSrc())?`연계 ${Math.min(CFG.D.grace,CFG.D.grace-(S.t-castEnd(S.lastCast))).toFixed(1)}초`:`→ ${FN[o]}`,subC:dbl?COL.bad:(!p.motion&&linkSrc())?COL.warn:rgba(COL[o],.9)});
+  center:linkSrc()?'연계!':'',sub:dbl?`2배 ${(CFG.D.win-(S.t-S.lastD)).toFixed(1)}초`:linkSrc()?`연계 ${linkLeft().toFixed(2)}초`:`→ ${FN[o]}`,subC:dbl?COL.bad:linkSrc()?COL.warn:rgba(COL[o],.9)});
  const bs=S.b.spd>0;   // 블링크
  box(bx+5*(bw+gap),by,{key:keyShort(keys.f),name:'블링크',cost:`${blinkLv}레벨`,costOk:true,cd:S.b.cd,max:S.b.max||blinkCd(),border:'#cfe0ee',glow:bs?COL.heal:null,
   sub:bs?`이속 +15% ${S.b.spd.toFixed(1)}초`:'3m 순간이동',subC:bs?COL.heal:'#7f8ea3'});
